@@ -1,14 +1,26 @@
 import type { Metadata } from 'next';
 import { getProductById } from '../../../lib/serverStore';
+import { isSupabaseConfigured, fetchSupabaseProducts } from '../../../lib/supabase';
 import { ProductDetail } from '../../../views/ProductDetail';
+
+export const dynamic = 'force-dynamic';
 
 interface ProductPageProps {
   params: Promise<{ id: string }>;
 }
 
+async function resolveProduct(id: string) {
+  if (isSupabaseConfigured) {
+    const dbProducts = await fetchSupabaseProducts().catch(() => null);
+    const found = dbProducts?.find((p) => p.id === id);
+    if (found) return found;
+  }
+  return getProductById(id);
+}
+
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { id } = await params;
-  const product = getProductById(id);
+  const product = await resolveProduct(id);
 
   if (!product) {
     return {
@@ -50,7 +62,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
 
 export default async function ProductPage({ params }: ProductPageProps) {
   const { id } = await params;
-  const product = getProductById(id);
+  const product = await resolveProduct(id);
 
   const jsonLd = product
     ? {

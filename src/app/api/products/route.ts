@@ -1,12 +1,29 @@
 import { NextResponse } from 'next/server';
 import { getLiveProducts, saveLiveProducts } from '../../../lib/serverStore';
 import { getAdminSession, isOwner } from '../../../lib/adminAuth';
+import {
+  isSupabaseConfigured,
+  fetchSupabaseProducts,
+  upsertSupabaseProduct,
+  removeSupabaseProduct,
+} from '../../../lib/supabase';
 import type { Product } from '../../../types';
+
+export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {
+    // 1. Load live products directly from Supabase database first
+    if (isSupabaseConfigured) {
+      const dbProducts = await fetchSupabaseProducts();
+      if (dbProducts && dbProducts.length > 0) {
+        return NextResponse.json({ success: true, source: 'supabase', products: dbProducts });
+      }
+    }
+
+    // 2. Fallback to local store only if Supabase is unreachable or empty
     const products = getLiveProducts();
-    return NextResponse.json({ success: true, products });
+    return NextResponse.json({ success: true, source: 'local', products });
   } catch (err: any) {
     return NextResponse.json({ success: false, error: err.message }, { status: 500 });
   }
@@ -20,10 +37,16 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
-    const currentProducts = getLiveProducts();
 
     // Case 1: Bulk update of all products
     if (Array.isArray(body)) {
+      if (isSupabaseConfigured) {
+        for (const p of body) {
+          if (p && p.id && p.name) {
+            await upsertSupabaseProduct(p);
+          }
+        }
+      }
       saveLiveProducts(body);
       return NextResponse.json({ success: true, count: body.length });
     }
@@ -35,21 +58,34 @@ export async function POST(request: Request) {
     }
 
     // Do not allow inline base64 images to be stored in code/JSON
-    if (Array.isArray(product.images) && product.images.some((img) => typeof img === 'string' && img.startsWith('data:'))) {
+    if (
+      Array.isArray(product.images) &&
+      product.images.some((img) => typeof img === 'string' && img.startsWith('data:'))
+    ) {
       return NextResponse.json(
-        { success: false, error: 'Product images must be uploaded to Supabase Storage (database URLs only, not inline base64).' },
+        {
+          success: false,
+          error: 'Product images must be uploaded to Supabase Storage (database URLs only, not inline base64).',
+        },
         { status: 400 }
       );
     }
 
+    // Save to Supabase database first
+    if (isSupabaseConfigured) {
+      await upsertSupabaseProduct(product);
+    }
+
+    // Keep local server cache in sync
+    const currentProducts = getLiveProducts();
     const existingIdx = currentProducts.findIndex((p) => p.id === product.id);
     const updatedProducts =
       existingIdx >= 0
         ? currentProducts.map((p) => (p.id === product.id ? product : p))
         : [product, ...currentProducts];
-
     saveLiveProducts(updatedProducts);
-    return NextResponse.json({ success: true, product });
+
+    return NextResponse.json({ success: true, source: isSupabaseConfigured ? 'supabase' : 'local', product });
   } catch (err: any) {
     return NextResponse.json({ success: false, error: err.message }, { status: 500 });
   }
@@ -69,6 +105,10 @@ export async function DELETE(request: Request) {
     const id = searchParams.get('id');
     if (!id) {
       return NextResponse.json({ success: false, error: 'Product ID required' }, { status: 400 });
+    }
+
+    if (isSupabaseConfigured) {
+      await removeSupabaseProduct(id);
     }
 
     const currentProducts = getLiveProducts();
