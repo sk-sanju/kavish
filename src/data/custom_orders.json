@@ -3,8 +3,8 @@
     "id": "KV-ORD-63324",
     "invoiceId": "KV-INV-2026-63324",
     "date": "December 25, 2026",
-    "status": "Confirmed",
-    "paymentStatus": "Pending",
+    "status": "Delivered",
+    "paymentStatus": "Paid",
     "items": [
       {
         "product": {
@@ -239,6 +239,30 @@
         "previousStatus": "Confirmed",
         "newStatus": "Confirmed",
         "timestamp": "2026-12-25T13:44:10.532Z",
+        "staffName": "Sanjay",
+        "remarks": "Tracking added: KV-TRK-672384 (DTDC / India Post)"
+      },
+      {
+        "id": "tl-1798209773282-kcwb",
+        "previousStatus": "Confirmed",
+        "newStatus": "Shipped",
+        "timestamp": "2026-12-25T14:42:53.282Z",
+        "staffName": "Sanjay",
+        "remarks": "Tracking added: KV-TRK-672384 (DTDC / India Post)"
+      },
+      {
+        "id": "tl-1798209814629-q538",
+        "previousStatus": "Shipped",
+        "newStatus": "Cancelled",
+        "timestamp": "2026-12-25T14:43:34.629Z",
+        "staffName": "Sanjay",
+        "remarks": "Tracking added: KV-TRK-672384 (DTDC / India Post)"
+      },
+      {
+        "id": "tl-1798209820982-khj6",
+        "previousStatus": "Cancelled",
+        "newStatus": "Delivered",
+        "timestamp": "2026-12-25T14:43:40.982Z",
         "staffName": "Sanjay",
         "remarks": "Tracking added: KV-TRK-672384 (DTDC / India Post)"
       }

@@ -18,6 +18,20 @@ const FALLBACK_HERO = {
   collectionSlug: undefined as string | undefined,
 };
 
+function toNaturalSentence(text: string): string {
+  const cleaned = text.replace(/\s+/g, ' ').trim();
+  if (!cleaned) return '';
+  const lowered = cleaned.charAt(0).toUpperCase() + cleaned.slice(1).toLowerCase();
+  return lowered
+    .replace(/\beuropean\b/g, 'European')
+    .replace(/\bkerala\b/g, 'Kerala')
+    .replace(/\bkuthampully\b/g, 'Kuthampully')
+    .replace(/\bindia\b/g, 'India')
+    .replace(/\bkavish\b/g, 'Kavish')
+    .replace(/\bonam\b/g, 'Onam')
+    .replace(/\bvishu\b/g, 'Vishu');
+}
+
 export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
   const { heroBanners, storeContent } = useAdmin();
 
@@ -26,7 +40,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
     if (activeFromList) {
       return {
         title: (activeFromList.title || FALLBACK_HERO.title).replace(/\n+/g, ' '),
-        subtitle: activeFromList.subtitle || FALLBACK_HERO.subtitle,
+        subtitle: toNaturalSentence(activeFromList.subtitle || FALLBACK_HERO.subtitle),
         image: activeFromList.image || FALLBACK_HERO.image,
         ctaText: activeFromList.primaryCtaText || FALLBACK_HERO.ctaText,
         ctaLink: activeFromList.primaryCtaLink || FALLBACK_HERO.ctaLink,
@@ -37,7 +51,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
     if (storeContent?.bannerImage || storeContent?.heroTitle) {
       return {
         title: (storeContent.heroTitle || FALLBACK_HERO.title).replace(/\n+/g, ' '),
-        subtitle: storeContent.heroSubtitle || FALLBACK_HERO.subtitle,
+        subtitle: toNaturalSentence(storeContent.heroSubtitle || FALLBACK_HERO.subtitle),
         image: storeContent.bannerImage || FALLBACK_HERO.image,
         ctaText: FALLBACK_HERO.ctaText,
         ctaLink: FALLBACK_HERO.ctaLink,
