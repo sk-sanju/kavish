@@ -179,12 +179,12 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
 
   const handleAddToBag = () => {
     if (isOutOfStock) return;
-    addToCart(product, selectedSize, selectedColor, 1);
+    addToCart(product, selectedSize, selectedColor, 1, images[activeSlide]);
   };
 
   const handleBuyNow = () => {
     if (isOutOfStock) return;
-    addToCart(product, selectedSize, selectedColor, 1);
+    addToCart(product, selectedSize, selectedColor, 1, images[activeSlide]);
     if (onProceedToCheckout) onProceedToCheckout();
     router.push('/checkout');
   };

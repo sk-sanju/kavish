@@ -9,6 +9,11 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
+        hostname: 'huwivsbfumqrnpibxitz.supabase.co',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
         hostname: 'cswdcbruzgdqburynlop.supabase.co',
         pathname: '/**',
       },

@@ -102,25 +102,10 @@ export function getOptimizedImageUrl(
     }
   }
 
-  // 2. Handle Supabase Storage Transformations
-  // Converts /storage/v1/object/public/ to /storage/v1/render/image/public/
+  // 2. Supabase Storage public object URLs: serve directly
+  // (The /render/image/ transform endpoint requires a paid Supabase Pro plan and returns 403 on free tier.)
   if (cleanUrl.includes('/storage/v1/object/public/')) {
-    try {
-      const renderUrl = cleanUrl.replace('/storage/v1/object/public/', '/storage/v1/render/image/public/');
-      const parsed = new URL(renderUrl);
-      parsed.searchParams.set('width', String(width));
-      parsed.searchParams.set('quality', String(quality));
-      if (options.height) {
-        parsed.searchParams.set('height', String(options.height));
-      }
-      parsed.searchParams.set('resize', fit === 'clip' || fit === 'contain' ? 'contain' : 'cover');
-      if (format !== 'auto') {
-        parsed.searchParams.set('format', format);
-      }
-      return parsed.toString();
-    } catch {
-      return cleanUrl;
-    }
+    return cleanUrl;
   }
 
   // If URL is already a Supabase render URL, update query parameters
@@ -170,8 +155,12 @@ export function getOptimizedSrcSet(
     return '';
   }
 
-  // Preserve SVG without srcset
-  if (url.toLowerCase().endsWith('.svg') || url.includes('.svg?')) {
+  // Preserve SVG and direct Supabase Storage public URLs without srcset transform
+  if (
+    url.toLowerCase().endsWith('.svg') ||
+    url.includes('.svg?') ||
+    url.includes('/storage/v1/object/public/')
+  ) {
     return '';
   }
 

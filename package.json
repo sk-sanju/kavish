@@ -11,6 +11,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@supabase/server": "^1.10.0",
     "@supabase/supabase-js": "^2.112.3",
     "@tailwindcss/postcss": "^4.0.0",
     "@types/nodemailer": "^8.0.2",

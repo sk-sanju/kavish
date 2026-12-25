@@ -113,7 +113,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onProceedToCheckout }) =
               >
                 <div className="w-16 h-20 bg-[#FFFFFF] rounded-xl overflow-hidden shrink-0 relative border border-[#E6DFD3]">
                   <OptimizedImage
-                    src={item.product.images[0]}
+                    src={item.selectedImage || item.product.images[0]}
                     alt={item.product.name}
                     preset="thumbnail"
                     aspectRatio="3/4"
@@ -251,7 +251,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onProceedToCheckout }) =
 
             <div className="flex items-center justify-center gap-2 text-[10px] text-[#5C554E]">
               <ShieldCheck className="w-3.5 h-3.5 text-[#B99A61]" />
-              <span>Razorpay 256-bit Encrypted Checkout</span>
+              <span>Razorpay Secure Checkout</span>
             </div>
           </div>
         )}

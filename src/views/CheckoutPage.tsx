@@ -565,7 +565,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOrderSuccess, onNa
                 <div key={item.id} className="py-2.5 flex justify-between items-center">
                   <div className="flex gap-3 items-center">
                     <OptimizedImage
-                      src={item.product.images[0]}
+                      src={item.selectedImage || item.product.images[0]}
                       alt={item.product.name}
                       preset="thumbnail"
                       aspectRatio="3/4"

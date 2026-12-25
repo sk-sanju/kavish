@@ -80,7 +80,7 @@ export const CartPage: React.FC<CartPageProps> = ({ onProceedToCheckout }) => {
                   <div key={item.id} className="p-4 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                     <div className="flex gap-4">
                       <OptimizedImage
-                        src={item.product.images[0]}
+                        src={item.selectedImage || item.product.images[0]}
                         alt={item.product.name}
                         preset="thumbnail"
                         aspectRatio="3/4"

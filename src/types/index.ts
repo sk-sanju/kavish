@@ -88,6 +88,7 @@ export interface CartItem {
   product: Product;
   selectedSize: string;
   selectedColor: ProductColor;
+  selectedImage?: string;
   quantity: number;
 }
 

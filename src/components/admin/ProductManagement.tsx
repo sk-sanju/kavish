@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { Search, Plus, Pencil, Trash2, Check, X, AlertCircle } from 'lucide-react';
+import { Search, Plus, Pencil, Trash2, Check, X, AlertCircle, Download } from 'lucide-react';
 import { useProducts } from '../../context/ProductContext';
 import { useAdmin } from '../../context/AdminContext';
 import { useAuth } from '../../context/AuthContext';
@@ -173,6 +173,78 @@ export const ProductManagement: React.FC<ProductManagementProps> = ({ isOwnerRol
     return qty > 0 && qty <= (p.lowStockThreshold ?? 5);
   }).length;
 
+  const handleDownloadCsv = () => {
+    const sourceList = filteredProducts.length > 0 ? filteredProducts : products;
+    const headers = [
+      'ID',
+      'SKU',
+      'Name',
+      'Subtitle',
+      'Category',
+      'Type',
+      'Collection',
+      'Price (INR)',
+      'MRP (INR)',
+      'Discount %',
+      'Stock',
+      'In Stock',
+      'Low Stock Alert',
+      'Fabric',
+      'Zari Type',
+      'Sizes',
+      'Colours',
+      'Length / Fit',
+      'New Arrival',
+      'Best Seller',
+      'Images',
+    ];
+
+    const escapeCsv = (val: unknown) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+
+    const rows = sourceList.map((p) => {
+      const zariLine = (p.details || []).find((d) => /^zari:/i.test(d.trim()));
+      const zari = zariLine ? zariLine.replace(/^zari:\s*/i, '').trim() : '';
+      const qty = p.stockCount ?? (p.inStock ? 10 : 0);
+      return [
+        p.id,
+        p.sku || '',
+        toTitleCase(p.name),
+        p.subtitle || '',
+        getCanonicalCategoryName(p.category),
+        p.subcategory || '',
+        p.collection || '',
+        p.price,
+        p.originalPrice ?? '',
+        p.discountPercentage ?? '',
+        qty,
+        qty > 0 ? 'Yes' : 'No',
+        p.lowStockThreshold ?? 5,
+        p.fabric || '',
+        zari,
+        (p.sizes || []).join('; '),
+        (p.colors || []).map((c) => c.name).join('; '),
+        p.fitInformation || '',
+        p.isNew ? 'Yes' : 'No',
+        p.isBestSeller ? 'Yes' : 'No',
+        (p.images || []).join(' | '),
+      ]
+        .map(escapeCsv)
+        .join(',');
+    });
+
+    const csv = [headers.map(escapeCsv).join(','), ...rows].join('\n');
+    // UTF-8 BOM so Excel displays ₹ and Unicode text cleanly
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `kavish-products-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="space-y-4">
       {/* Header */}
@@ -185,18 +257,30 @@ export const ProductManagement: React.FC<ProductManagementProps> = ({ isOwnerRol
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            setEditingProduct(null);
-            setShowForm(true);
-            setFeedback(null);
-          }}
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-[#641E2B] hover:bg-[#4A141E] text-[#FFFFFF] text-sm font-semibold rounded-md cursor-pointer shrink-0"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Add product</span>
-        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={handleDownloadCsv}
+            disabled={products.length === 0}
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-[#FFFFFF] hover:bg-[#F8F5EF] border border-[#E6DFD3] text-[#292522] text-sm font-medium rounded-md cursor-pointer disabled:opacity-50"
+          >
+            <Download className="w-4 h-4" />
+            <span>Download CSV</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setEditingProduct(null);
+              setShowForm(true);
+              setFeedback(null);
+            }}
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-[#641E2B] hover:bg-[#4A141E] text-[#FFFFFF] text-sm font-semibold rounded-md cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Add product</span>
+          </button>
+        </div>
       </div>
 
       {feedback && (

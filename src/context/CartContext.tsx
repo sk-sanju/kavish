@@ -7,7 +7,7 @@ import { fetchSupabaseShippingConfig, upsertSupabaseShippingConfig } from '../li
 
 interface CartContextType {
   cart: CartItem[];
-  addToCart: (product: Product, selectedSize: string, selectedColor: ProductColor, quantity?: number) => void;
+  addToCart: (product: Product, selectedSize: string, selectedColor: ProductColor, quantity?: number, selectedImage?: string) => void;
   removeFromCart: (id: string) => void;
   updateQuantity: (id: string, quantity: number) => void;
   clearCart: () => void;
@@ -144,7 +144,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }, 3500);
   };
 
-  const addToCart = (product: Product, selectedSize: string, selectedColor: ProductColor, quantity = 1) => {
+  const addToCart = (product: Product, selectedSize: string, selectedColor: ProductColor, quantity = 1, selectedImage?: string) => {
     if (!product.inStock && !product.allowBackorders) {
       showToast(`"${product.name}" is currently sold out.`);
       return;
@@ -159,7 +159,9 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const safeQty = Math.max(1, Math.floor(quantity));
     const sizeName = selectedSize || (product.sizes?.[0] || 'Free Size');
     const colorItem = selectedColor || (product.colors?.[0] || { name: 'Kasavu Gold', hex: '#C5A15A' });
-    const itemId = `${product.id}-${sizeName}-${colorItem.name}`;
+    const chosenImage = selectedImage || product.images?.[0] || '';
+    const designIdx = chosenImage && product.images ? Math.max(0, product.images.indexOf(chosenImage)) : 0;
+    const itemId = `${product.id}-${sizeName}-${colorItem.name}-d${designIdx}`;
     
     setCart(prev => {
       const existing = prev.find(item => item.id === itemId);
@@ -175,10 +177,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       if (existing) {
         return prev.map(item =>
-          item.id === itemId ? { ...item, quantity: targetQty } : item
+          item.id === itemId ? { ...item, quantity: targetQty, selectedImage: chosenImage || item.selectedImage } : item
         );
       }
-      return [...prev, { id: itemId, product, selectedSize: sizeName, selectedColor: colorItem, quantity: targetQty }];
+      return [...prev, { id: itemId, product, selectedSize: sizeName, selectedColor: colorItem, selectedImage: chosenImage, quantity: targetQty }];
     });
 
     setIsCartOpen(true);

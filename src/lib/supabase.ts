@@ -22,14 +22,21 @@ function isValidHttpUrl(stringToTest?: string): boolean {
   }
 }
 
-const envUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').trim();
-const envKey = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || '').trim();
+const envUrl = (
+  process.env.NEXT_PUBLIC_SUPABASE_URL ||
+  process.env.SUPABASE_URL ||
+  process.env.VITE_SUPABASE_URL ||
+  ''
+).trim();
+const envKey = (
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+  process.env.SUPABASE_PUBLISHABLE_KEY ||
+  process.env.VITE_SUPABASE_ANON_KEY ||
+  ''
+).trim();
 
-const defaultUrl = 'https://cswdcbruzgdqburynlop.supabase.co';
-const defaultKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNzd2RjYnJ1emdkcWJ1cnlubG9wIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyOTk5NzYsImV4cCI6MjEwMjg3NTk3Nn0.57dm65p13c5CbQu9EIqT-S1WikQsTU5xob8-bLQJNhw';
-
-const activeUrl = isValidHttpUrl(envUrl) ? envUrl : defaultUrl;
-const activeKey = envKey && envKey.length > 20 ? envKey : defaultKey;
+const activeUrl = isValidHttpUrl(envUrl) ? envUrl : '';
+const activeKey = envKey && envKey.length > 20 ? envKey : '';
 
 export const isSupabaseConfigured = isValidHttpUrl(activeUrl) && Boolean(activeKey && activeKey.length > 20);
 
