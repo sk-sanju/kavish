@@ -22,7 +22,7 @@ export const Heritage: React.FC<HeritageProps> = ({ onNavigate }) => {
           </div>
 
           <h1 className="font-serif text-4xl sm:text-6xl font-bold leading-tight">
-            500 Years of Royal Kuthampully Handloom Heritage
+            Traditions of Royal Kuthampully Handloom Heritage
           </h1>
 
           <p className="text-sm sm:text-base text-[#E5E7EB]/90 leading-relaxed max-w-2xl mx-auto font-light">
@@ -135,7 +135,7 @@ export const Heritage: React.FC<HeritageProps> = ({ onNavigate }) => {
             onClick={() => onNavigate('shop')}
             className="inline-flex items-center gap-2 bg-[#C5A15A] text-[#111111] px-8 py-3.5 text-xs font-bold uppercase tracking-widest hover:bg-[#FFFFFF] rounded-full transition-all shadow-lg"
           >
-            <span>Browse Atelier Collection</span>
+            <span>Browse Store Collection</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>

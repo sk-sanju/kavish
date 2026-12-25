@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { useRouter } from 'next/navigation';
 import { Star, ShoppingBag } from 'lucide-react';
 import type { Product } from '../../types';
 import { useCart } from '../../context/CartContext';
@@ -21,6 +22,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   onSelectProduct,
   priority = false,
 }) => {
+  const router = useRouter();
   const { addToCart } = useCart();
   const { formatPrice } = useCurrency();
 
@@ -36,16 +38,24 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       ? product.colors[0]
       : { name: 'Kasavu Gold', hex: '#B99A61' };
 
-  const handleQuickAdd = (e: React.MouseEvent) => {
+  const handleAddToCart = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (isOutOfStock) return;
     addToCart(product, defaultSize, defaultColor, 1);
   };
 
+  const handleBuyNow = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (isOutOfStock) return;
+    addToCart(product, defaultSize, defaultColor, 1);
+    router.push('/checkout');
+  };
+
   const displayName = toTitleCase(product.name);
   const displayFabric = normalizeTextSpacing(product.fabric || '');
   const primaryImg = product.images?.[0] || '';
-  const hasRealReviews = typeof product.reviewCount === 'number' && product.reviewCount > 0 && product.rating > 0;
+  const hasRealReviews =
+    typeof product.reviewCount === 'number' && product.reviewCount > 0 && product.rating > 0;
   const discountPct =
     product.discountPercentage ||
     (product.originalPrice && product.originalPrice > product.price
@@ -77,9 +87,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </div>
         )}
 
-        {/* Only show rating when backed by real reviews */}
+        {/* Real reviews only — top-left so bottom buttons stay unobstructed */}
         {hasRealReviews && (
-          <div className="absolute bottom-2 left-2 bg-[#FFFFFF]/95 text-[#292522] px-2 py-0.5 rounded-md text-[11px] font-semibold flex items-center gap-1 border border-[#E6DFD3]">
+          <div className="absolute top-2 left-2 bg-[#FFFFFF]/95 text-[#292522] px-2 py-0.5 rounded-md text-[11px] font-semibold flex items-center gap-1 border border-[#E6DFD3]">
             <span>{product.rating.toFixed(1)}</span>
             <Star className="w-3 h-3 fill-[#B99A61] text-[#B99A61]" />
             <span className="text-[#5C554E] font-normal">
@@ -88,16 +98,25 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </div>
         )}
 
-        {/* Quick Add button on desktop hover */}
+        {/* Add to Cart & Buy Buttons */}
         {!isOutOfStock && (
-          <button
-            type="button"
-            onClick={handleQuickAdd}
-            className="hidden sm:flex absolute bottom-2.5 right-2.5 bg-[#641E2B] hover:bg-[#4A141E] text-[#FFFFFF] p-2.5 rounded-full shadow-md opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity cursor-pointer"
-            aria-label={`Add ${displayName} to bag`}
-          >
-            <ShoppingBag className="w-4 h-4" />
-          </button>
+          <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-[#292522]/75 via-[#292522]/30 to-transparent flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              className="flex-1 bg-[#FFFFFF]/95 hover:bg-[#FFFFFF] text-[#292522] py-1.5 px-2 rounded-md text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap shadow-xs"
+            >
+              <ShoppingBag className="w-3 h-3 shrink-0" />
+              <span>Add to Cart</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleBuyNow}
+              className="bg-[#641E2B] hover:bg-[#4A141E] text-[#FFFFFF] py-1.5 px-3 sm:px-4 rounded-md text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shadow-xs"
+            >
+              Buy
+            </button>
+          </div>
         )}
       </div>
 

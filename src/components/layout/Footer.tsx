@@ -22,6 +22,9 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   const { storeContent } = useAdmin();
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterSubscribed, setNewsletterSubscribed] = useState(false);
+  const [newsletterLoading, setNewsletterLoading] = useState(false);
+  const [newsletterError, setNewsletterError] = useState<string | null>(null);
+  const [newsletterMessage, setNewsletterMessage] = useState('Thank you for subscribing.');
 
   const contact = storeContent?.contactInfo;
   const atelierAddress = contact?.addressLine1
@@ -32,11 +35,29 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   const visitingHours = contact?.visitingHoursLine1 || POLICY_CONFIG.WORKING_HOURS;
   const whatsappNumber = contact?.whatsappNumber || POLICY_CONFIG.WHATSAPP_NUMBER;
 
-  const handleNewsletterSubmit = (e: React.FormEvent) => {
+  const handleNewsletterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (newsletterEmail && newsletterEmail.includes('@')) {
+    if (!newsletterEmail || !newsletterEmail.includes('@')) return;
+    setNewsletterLoading(true);
+    setNewsletterError(null);
+    try {
+      const res = await fetch('/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: newsletterEmail.trim() }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.success) {
+        setNewsletterError(data?.error || 'Could not subscribe right now.');
+        return;
+      }
+      setNewsletterMessage(data.message || 'Thank you for subscribing.');
       setNewsletterSubscribed(true);
       setNewsletterEmail('');
+    } catch {
+      setNewsletterError('Network error. Please try again.');
+    } finally {
+      setNewsletterLoading(false);
     }
   };
 
@@ -212,7 +233,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             {newsletterSubscribed ? (
               <div className="p-3 rounded-lg bg-[#3A3430] border border-[#B99A61]/50 flex items-start gap-2 text-xs text-[#F8F5EF]">
                 <CheckCircle2 className="w-4 h-4 text-[#B99A61] shrink-0 mt-0.5" />
-                <span>Thank you for subscribing.</span>
+                <span>{newsletterMessage}</span>
               </div>
             ) : (
               <form onSubmit={handleNewsletterSubmit} className="space-y-2">
@@ -228,12 +249,16 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   onChange={(e) => setNewsletterEmail(e.target.value)}
                   className="w-full px-3 py-2.5 rounded-lg bg-[#3A3430] border border-[#5C554E] text-sm text-[#FFFFFF] placeholder-[#CFC6B8] focus:outline-none focus:border-[#B99A61]"
                 />
+                {newsletterError && (
+                  <p className="text-xs text-[#F5B7B1]">{newsletterError}</p>
+                )}
                 <button
                   type="submit"
-                  className="w-full px-3 py-2.5 rounded-lg bg-[#B99A61] hover:bg-[#CEB481] text-[#292522] text-sm font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                  disabled={newsletterLoading}
+                  className="w-full px-3 py-2.5 rounded-lg bg-[#B99A61] hover:bg-[#CEB481] text-[#292522] text-sm font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
                 >
-                  <span>Subscribe</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <span>{newsletterLoading ? 'Subscribing...' : 'Subscribe'}</span>
+                  {!newsletterLoading && <ArrowRight className="w-4 h-4" />}
                 </button>
               </form>
             )}

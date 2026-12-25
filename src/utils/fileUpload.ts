@@ -124,34 +124,38 @@ export async function uploadImageFile(
     console.warn('Image pre-compression fallback:', err);
   }
 
-  // 1. Try uploading to Supabase Storage bucket 'store-media'
+  // 1. Upload strictly to Supabase Storage bucket 'store-media' (never embed base64 images in code/JSON)
   if (isSupabaseConfigured) {
-    try {
-      const cleanFileName = `${folder}/${Date.now()}-${Math.random().toString(36).substring(2, 7)}.${fileExt}`;
+    const cleanFileName = `${folder}/${Date.now()}-${Math.random().toString(36).substring(2, 7)}.${fileExt}`;
 
-      const { data, error } = await supabase.storage
-        .from('store-media')
-        .upload(cleanFileName, uploadBlob, {
-          cacheControl: '31536000, public, immutable', // 1 year immutable browser & CDN caching
-          upsert: true,
-          contentType: mimeType
-        });
+    const { data, error } = await supabase.storage
+      .from('store-media')
+      .upload(cleanFileName, uploadBlob, {
+        cacheControl: '31536000, public, immutable', // 1 year immutable browser & CDN caching
+        upsert: true,
+        contentType: mimeType
+      });
 
-      if (!error && data) {
-        const { data: publicUrlData } = supabase.storage
-          .from('store-media')
-          .getPublicUrl(cleanFileName);
-        if (publicUrlData?.publicUrl) {
-          return publicUrlData.publicUrl;
-        }
-      }
-    } catch (storageErr) {
-      console.warn('Supabase storage upload fallback:', storageErr);
+    if (error || !data) {
+      throw new Error(
+        error?.message
+          ? `Supabase Storage upload failed: ${error.message}`
+          : 'Could not upload image to Supabase Storage bucket "store-media".'
+      );
     }
+
+    const { data: publicUrlData } = supabase.storage
+      .from('store-media')
+      .getPublicUrl(cleanFileName);
+
+    if (!publicUrlData?.publicUrl) {
+      throw new Error('Supabase Storage did not return a public image URL.');
+    }
+
+    return publicUrlData.publicUrl;
   }
 
-  // 2. Fallback: Compress image to compact Data URL (constrained to smaller dimensions to avoid local storage overflow)
-  return readImageFileAsDataUrl(file, Math.min(maxWidth, 1000), Math.min(maxHeight, 1000), 0.75);
+  throw new Error('Supabase Storage is not configured. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in .env to upload product images.');
 }
 
 export async function readImageFileAsDataUrl(

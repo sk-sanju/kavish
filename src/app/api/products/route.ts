@@ -34,6 +34,14 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: 'Product name is required.' }, { status: 400 });
     }
 
+    // Do not allow inline base64 images to be stored in code/JSON
+    if (Array.isArray(product.images) && product.images.some((img) => typeof img === 'string' && img.startsWith('data:'))) {
+      return NextResponse.json(
+        { success: false, error: 'Product images must be uploaded to Supabase Storage (database URLs only, not inline base64).' },
+        { status: 400 }
+      );
+    }
+
     const existingIdx = currentProducts.findIndex((p) => p.id === product.id);
     const updatedProducts =
       existingIdx >= 0

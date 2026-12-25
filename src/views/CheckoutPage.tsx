@@ -163,8 +163,9 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOrderSuccess, onNa
       total,
       shippingAddress: {
         ...shippingAddress,
-        phone: shippingAddress.phone.trim()
-      },
+        phone: shippingAddress.phone.trim(),
+        ...(customerEmail.trim() ? { email: customerEmail.trim() } : {}),
+      } as Address,
       paymentMethod: paymentDetailsMethod,
       trackingNumber: `KV-TRK-${Math.floor(100000 + Math.random() * 900000)}`,
       estimatedDelivery: '4–10 days (Inside India)',
@@ -250,20 +251,20 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOrderSuccess, onNa
 
   if (cart.length === 0) {
     return (
-      <div className="py-16 bg-[#FFFFFF] min-h-[75vh] flex items-center justify-center p-4 animate-fadeIn">
-        <div className="bg-white p-8 sm:p-12 border border-[#E5E7EB] rounded-3xl shadow-xl max-w-md w-full text-center space-y-5">
-          <div className="w-16 h-16 rounded-full bg-[#111111] text-[#C5A15A] flex items-center justify-center mx-auto shadow-md">
+      <div className="py-16 bg-[#F8F5EF] min-h-[75vh] flex items-center justify-center p-4 animate-fadeIn">
+        <div className="bg-white p-8 sm:p-12 border border-[#E6DFD3] rounded-2xl shadow-xl max-w-md w-full text-center space-y-5">
+          <div className="w-16 h-16 rounded-full bg-[#641E2B] text-[#B99A61] flex items-center justify-center mx-auto shadow-md">
             <ShoppingCart className="w-8 h-8" />
           </div>
-          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#111111]">
+          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#641E2B]">
             Your Bag is Empty
           </h2>
-          <p className="text-xs text-[#6B7280] leading-relaxed">
+          <p className="text-xs text-[#5C554E] leading-relaxed">
             Please select authentic Kuthampully handlooms from our collection to begin checkout.
           </p>
           <button
             onClick={() => router.push('/shop')}
-            className="w-full bg-[#111111] text-[#FFFFFF] hover:bg-[#C5A15A] hover:text-[#111111] py-3.5 text-xs font-bold uppercase tracking-wider rounded-xl transition-all border border-[#C5A15A] shadow-md cursor-pointer"
+            className="w-full bg-[#641E2B] text-[#FFFFFF] hover:bg-[#B99A61] hover:text-[#641E2B] py-3.5 text-xs font-bold uppercase tracking-wider rounded-xl transition-all border border-[#B99A61] shadow-md cursor-pointer"
           >
             Explore Handloom Collection
           </button>
@@ -273,57 +274,21 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOrderSuccess, onNa
   }
 
   return (
-    <div className="py-8 sm:py-12 bg-[#FFFFFF] min-h-screen animate-fadeIn pb-24 lg:pb-12">
+    <div className="py-8 sm:py-12 bg-[#F8F5EF] min-h-screen animate-fadeIn pb-24 lg:pb-12">
       <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8">
-        
-        {/* Atelier Logo Header */}
-        <div className="text-center max-w-xl mx-auto mb-6 sm:mb-8 flex flex-col items-center">
-          <img
-            src={logoImg}
-            alt="KAVISH - Kuthampully Handlooms"
-            className="h-12 sm:h-14 w-auto object-contain cursor-pointer hover:opacity-90 transition-opacity"
-            onClick={onNavigateHome}
-          />
-          <p className="text-[10px] sm:text-xs text-[#C5A15A] font-semibold uppercase tracking-widest mt-1">
-            Secure Atelier Checkout • 100% Authentic Handloom
-          </p>
-        </div>
-
-        {/* Stepper Navigation */}
-        <div className="flex items-center justify-center max-w-md mx-auto mb-8 sm:mb-10 text-xs sm:text-sm font-semibold">
-          {[
-            { num: 1, label: 'Address' },
-            { num: 2, label: 'Payment' },
-          ].map((s) => (
-            <div key={s.num} className="flex items-center">
-              <div
-                className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center font-bold text-xs transition-colors ${
-                  step === s.num
-                    ? 'bg-[#641E2B] text-[#FFFFFF] border-2 border-[#641E2B]'
-                    : step > s.num
-                    ? 'bg-[#B99A61] text-[#292522]'
-                    : 'bg-[#FFFFFF] text-[#5C554E] border border-[#E6DFD3]'
-                }`}
-              >
-                {step > s.num ? <CheckCircle2 className="w-4 h-4" /> : s.num}
-              </div>
-              <span className={`ml-2 mr-3 sm:mr-5 ${step === s.num ? 'text-[#292522] font-bold' : 'text-[#5C554E]'}`}>
-                {s.label}
-              </span>
-              {s.num < 2 && <div className="w-10 sm:w-20 h-0.5 bg-[#E6DFD3] mr-3 sm:mr-5" />}
-            </div>
-          ))}
-        </div>
+        <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#292522] mb-6">
+          Checkout
+        </h1>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
           
           {/* Main Checkout Form */}
-          <div className="lg:col-span-7 bg-white p-5 sm:p-8 border border-[#E5E7EB] rounded-3xl shadow-xs">
+          <div className="lg:col-span-7 bg-white p-5 sm:p-8 border border-[#E6DFD3] rounded-2xl shadow-xs">
             
             {/* Step 1: Shipping Address & Contact */}
             {step === 1 && (
               <div className="space-y-6">
-                <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
+                <div className="flex items-center justify-between border-b border-[#E6DFD3] pb-3">
                   <h3 className="font-serif text-lg sm:text-xl font-bold text-[#292522]">
                     1. Shipping Address &amp; Contact
                   </h3>
@@ -331,7 +296,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOrderSuccess, onNa
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-xs">
                   <div>
-                    <label className="block text-[#6B7280] font-semibold mb-1">
+                    <label className="block text-[#5C554E] font-semibold mb-1">
                       Full Name <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -342,8 +307,8 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOrderSuccess, onNa
                         if (validationErrors.name) setValidationErrors({ ...validationErrors, name: '' });
                       }}
                       placeholder="e.g. Ananya Suresh"
-                      className={`w-full border p-3 focus:outline-none focus:border-[#C5A15A] rounded-xl ${
-                        validationErrors.name ? 'border-red-500 bg-red-50/50' : 'border-[#E5E7EB]'
+                      className={`w-full border p-3 focus:outline-none focus:border-[#B99A61] rounded-xl ${
+                        validationErrors.name ? 'border-red-500 bg-red-50/50' : 'border-[#E6DFD3]'
                       }`}
                     />
                     {validationErrors.name && (
@@ -352,7 +317,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOrderSuccess, onNa
                   </div>
 
                   <div>
-                    <label className="block text-[#6B7280] font-semibold mb-1">
+                    <label className="block text-[#5C554E] font-semibold mb-1">
                       Mobile Number <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -363,8 +328,8 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOrderSuccess, onNa
                         if (validationErrors.phone) setValidationErrors({ ...validationErrors, phone: '' });
                       }}
                       placeholder="e.g. 9847012345"
-                      className={`w-full border p-3 focus:outline-none focus:border-[#C5A15A] rounded-xl ${
-                        validationErrors.phone ? 'border-red-500 bg-red-50/50' : 'border-[#E5E7EB]'
+                      className={`w-full border p-3 focus:outline-none focus:border-[#B99A61] rounded-xl ${
+                        validationErrors.phone ? 'border-red-500 bg-red-50/50' : 'border-[#E6DFD3]'
                       }`}
                     />
                     {validationErrors.phone && (
@@ -373,7 +338,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOrderSuccess, onNa
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label className="block text-[#6B7280] font-semibold mb-1">
+                    <label className="block text-[#5C554E] font-semibold mb-1">
                       Email Address (For Tax Invoice &amp; Tracking) <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -384,8 +349,8 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOrderSuccess, onNa
                         if (validationErrors.email) setValidationErrors({ ...validationErrors, email: '' });
                       }}
                       placeholder="e.g. patron@kavish.com"
-                      className={`w-full border p-3 focus:outline-none focus:border-[#C5A15A] rounded-xl ${
-                        validationErrors.email ? 'border-red-500 bg-red-50/50' : 'border-[#E5E7EB]'
+                      className={`w-full border p-3 focus:outline-none focus:border-[#B99A61] rounded-xl ${
+                        validationErrors.email ? 'border-red-500 bg-red-50/50' : 'border-[#E6DFD3]'
                       }`}
                     />
                     {validationErrors.email && (
@@ -394,7 +359,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOrderSuccess, onNa
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label className="block text-[#6B7280] font-semibold mb-1">
+                    <label className="block text-[#5C554E] font-semibold mb-1">
                       Street Address / House No. / Villa / Apartment <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -405,8 +370,8 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOrderSuccess, onNa
                         if (validationErrors.street) setValidationErrors({ ...validationErrors, street: '' });
                       }}
                       placeholder="e.g. Flat 4B, Heritage Enclave, Main Road"
-                      className={`w-full border p-3 focus:outline-none focus:border-[#C5A15A] rounded-xl ${
-                        validationErrors.street ? 'border-red-500 bg-red-50/50' : 'border-[#E5E7EB]'
+                      className={`w-full border p-3 focus:outline-none focus:border-[#B99A61] rounded-xl ${
+                        validationErrors.street ? 'border-red-500 bg-red-50/50' : 'border-[#E6DFD3]'
                       }`}
                     />
                     {validationErrors.street && (
@@ -415,7 +380,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOrderSuccess, onNa
                   </div>
 
                   <div>
-                    <label className="block text-[#6B7280] font-semibold mb-1">
+                    <label className="block text-[#5C554E] font-semibold mb-1">
                       City / District <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -426,8 +391,8 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOrderSuccess, onNa
                         if (validationErrors.city) setValidationErrors({ ...validationErrors, city: '' });
                       }}
                       placeholder="e.g. Thrissur / Kochi / Bengaluru"
-                      className={`w-full border p-3 focus:outline-none focus:border-[#C5A15A] rounded-xl ${
-                        validationErrors.city ? 'border-red-500 bg-red-50/50' : 'border-[#E5E7EB]'
+                      className={`w-full border p-3 focus:outline-none focus:border-[#B99A61] rounded-xl ${
+                        validationErrors.city ? 'border-red-500 bg-red-50/50' : 'border-[#E6DFD3]'
                       }`}
                     />
                     {validationErrors.city && (
@@ -494,7 +459,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOrderSuccess, onNa
             {/* Step 2: Payment Method & Legal Agreement */}
             {step === 2 && (
               <div className="space-y-6">
-                <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
+                <div className="flex items-center justify-between border-b border-[#E6DFD3] pb-3">
                   <h3 className="font-serif text-lg sm:text-xl font-bold text-[#292522]">
                     2. Payment
                   </h3>
@@ -535,7 +500,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOrderSuccess, onNa
                 </div>
 
                 {/* Legal Consent Checkbox */}
-                <div className="p-4 bg-[#FFFFFF] border border-[#E5E7EB] rounded-2xl text-xs space-y-2">
+                <div className="p-4 bg-[#FFFFFF] border border-[#E6DFD3] rounded-2xl text-xs space-y-2">
                   <label className="flex items-start gap-2.5 cursor-pointer">
                     <input
                       type="checkbox"
@@ -543,17 +508,17 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOrderSuccess, onNa
                       onChange={(e) => setAgreedToTerms(e.target.checked)}
                       className="mt-0.5 accent-[#111111] w-4 h-4 shrink-0 rounded"
                     />
-                    <span className="text-[#6B7280] text-[11px] leading-relaxed">
+                    <span className="text-[#5C554E] text-[11px] leading-relaxed">
                       I have reviewed my order and agree to the Kavish{' '}
-                      <a href="/terms-and-conditions" target="_blank" className="text-[#111111] underline font-semibold">
+                      <a href="/terms-and-conditions" target="_blank" className="text-[#641E2B] underline font-semibold">
                         Terms &amp; Conditions
                       </a>
                       ,{' '}
-                      <a href="/privacy-policy" target="_blank" className="text-[#111111] underline font-semibold">
+                      <a href="/privacy-policy" target="_blank" className="text-[#641E2B] underline font-semibold">
                         Privacy Policy
                       </a>
                       , and{' '}
-                      <a href="/return-refund-policy" target="_blank" className="text-[#111111] underline font-semibold">
+                      <a href="/return-refund-policy" target="_blank" className="text-[#641E2B] underline font-semibold">
                         Return &amp; Refund Policy
                       </a>
                       .
@@ -565,7 +530,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOrderSuccess, onNa
                   <button
                     onClick={() => setStep(1)}
                     disabled={isProcessingPayment}
-                    className="px-6 py-3.5 border border-[#111111] text-xs font-bold uppercase rounded-xl hover:bg-[#FFFFFF] cursor-pointer"
+                    className="px-6 py-3.5 border border-[#641E2B] text-xs font-bold uppercase rounded-xl hover:bg-[#FFFFFF] cursor-pointer"
                   >
                     Back
                   </button>
@@ -590,12 +555,12 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOrderSuccess, onNa
           </div>
 
           {/* Order Summary Sidebar */}
-          <div className="lg:col-span-5 bg-white p-5 sm:p-6 border border-[#E5E7EB] rounded-3xl shadow-xs self-start space-y-4 text-xs">
-            <h4 className="font-serif font-bold text-base sm:text-lg text-[#111111] border-b border-[#E5E7EB] pb-2">
+          <div className="lg:col-span-5 bg-white p-5 sm:p-6 border border-[#E6DFD3] rounded-2xl shadow-xs self-start space-y-4 text-xs">
+            <h4 className="font-serif font-bold text-base sm:text-lg text-[#641E2B] border-b border-[#E6DFD3] pb-2">
               Order Summary ({cart.reduce((acc, it) => acc + it.quantity, 0)} Items)
             </h4>
 
-            <div className="divide-y divide-[#E5E7EB] max-h-64 overflow-y-auto">
+            <div className="divide-y divide-[#E6DFD3] max-h-64 overflow-y-auto">
               {cart.map((item) => (
                 <div key={item.id} className="py-2.5 flex justify-between items-center">
                   <div className="flex gap-3 items-center">
@@ -604,26 +569,26 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOrderSuccess, onNa
                       alt={item.product.name}
                       preset="thumbnail"
                       aspectRatio="3/4"
-                      containerClassName="w-12 aspect-[3/4] rounded-lg border border-[#E5E7EB] shrink-0"
+                      containerClassName="w-12 aspect-[3/4] rounded-lg border border-[#E6DFD3] shrink-0"
                     />
                     <div>
-                      <h5 className="font-bold text-[#111111] line-clamp-1">{item.product.name}</h5>
-                      <p className="text-[10px] text-[#6B7280]">
+                      <h5 className="font-bold text-[#641E2B] line-clamp-1">{item.product.name}</h5>
+                      <p className="text-[10px] text-[#5C554E]">
                         Size: {item.selectedSize} • Qty: {item.quantity}
                       </p>
                     </div>
                   </div>
-                  <span className="font-bold text-[#111111]">
+                  <span className="font-bold text-[#641E2B]">
                     {formatPrice(item.product.price * item.quantity)}
                   </span>
                 </div>
               ))}
             </div>
 
-            <div className="pt-4 border-t border-[#E5E7EB] space-y-2 text-[#6B7280]">
+            <div className="pt-4 border-t border-[#E6DFD3] space-y-2 text-[#5C554E]">
               <div className="flex justify-between">
                 <span>Subtotal</span>
-                <span className="font-semibold text-[#171717]">{formatPrice(subtotal)}</span>
+                <span className="font-semibold text-[#292522]">{formatPrice(subtotal)}</span>
               </div>
               {discount > 0 && (
                 <div className="flex justify-between text-green-700">
@@ -633,20 +598,20 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOrderSuccess, onNa
               )}
               <div className="flex justify-between">
                 <span>Standard Delivery</span>
-                <span className="font-semibold text-[#111111]">
-                  {shippingFee === 0 ? 'Complimentary (FREE)' : formatPrice(shippingFee)}
+                <span className="font-semibold text-[#641E2B]">
+                  {shippingFee === 0 ? 'Free' : formatPrice(shippingFee)}
                 </span>
               </div>
-              <div className="flex justify-between text-base font-serif font-bold text-[#111111] pt-2 border-t border-[#E5E7EB]">
+              <div className="flex justify-between text-base font-serif font-bold text-[#641E2B] pt-2 border-t border-[#E6DFD3]">
                 <span>Total Amount</span>
                 <span>{formatPrice(total)}</span>
               </div>
             </div>
 
             {/* Quality Guarantee Box */}
-            <div className="p-3 bg-[#FFFFFF] border border-[#E5E7EB] rounded-xl text-[11px] text-[#6B7280] space-y-1">
-              <div className="flex items-center gap-1.5 font-bold text-[#111111]">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#C5A15A]" />
+            <div className="p-3 bg-[#FFFFFF] border border-[#E6DFD3] rounded-xl text-[11px] text-[#5C554E] space-y-1">
+              <div className="flex items-center gap-1.5 font-bold text-[#641E2B]">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#B99A61]" />
                 <span>100% Authentic Kuthampully Handloom</span>
               </div>
               <p>Authentic Kuthampully handloom craft with {POLICY_CONFIG.RETURN_WINDOW_DAYS}-day hassle-free doorstep size exchange.</p>

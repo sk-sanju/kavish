@@ -142,7 +142,6 @@ function openPrintableDocument(order: Order, type: 'invoice' | 'packing-slip') {
     <div style="text-align:right;">
       <div style="font-size:11px;text-transform:uppercase;color:#5c554e;margin-bottom:4px;">Order details</div>
       Order: <strong>${order.id}</strong><br/>
-      Payment: ${order.paymentMethod || 'Online'} (${order.paymentStatus || 'Pending'})<br/>
       ${order.trackingNumber ? `Tracking: <strong>${order.trackingNumber}</strong>` : ''}
     </div>
   </div>
@@ -315,6 +314,20 @@ export const OrderManagement: React.FC<OrderManagementProps> = ({ isOwnerRole = 
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
       throw new Error(data.error || 'Server rejected this update.');
+    }
+
+    // Send status update email via Nodemailer if customer email exists
+    const customerEmail = (updated.shippingAddress as any)?.email;
+    if (customerEmail && (nextStatus !== prevStatus || (nextAwb && nextAwb !== order.trackingNumber))) {
+      fetch('/api/send-order-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          order: updated,
+          targetEmail: customerEmail,
+          type: 'status_update',
+        }),
+      }).catch(() => {});
     }
 
     return updated;

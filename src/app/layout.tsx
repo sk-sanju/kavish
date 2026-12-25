@@ -72,9 +72,11 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        {/* Google Fonts preconnects — max 2 fonts */}
+        {/* Google Fonts & Razorpay preconnects — max 2 fonts */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://checkout.razorpay.com" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://checkout.razorpay.com" />
         <link
           href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap"
           rel="stylesheet"
@@ -110,10 +112,10 @@ export default function RootLayout({
         />
       </head>
       <body className="bg-[#F8F5EF] text-[#292522] antialiased selection:bg-[#641E2B] selection:text-[#F8F5EF]" suppressHydrationWarning>
-        {/* Razorpay Checkout SDK */}
+        {/* Razorpay Checkout SDK — ready after page hydration so popup opens instantly */}
         <Script
           src="https://checkout.razorpay.com/v1/checkout.js"
-          strategy="lazyOnload"
+          strategy="afterInteractive"
         />
 
         <AppProviders>

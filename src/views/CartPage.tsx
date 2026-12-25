@@ -75,7 +75,7 @@ export const CartPage: React.FC<CartPageProps> = ({ onProceedToCheckout }) => {
                 </div>
               </div>
 
-              <div className="bg-white border border-[#E5E7EB] rounded-2xl shadow-xs divide-y divide-[#E5E7EB] overflow-hidden">
+              <div className="bg-white border border-[#E6DFD3] rounded-2xl shadow-xs divide-y divide-[#E6DFD3] overflow-hidden">
                 {cart.map(item => (
                   <div key={item.id} className="p-4 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                     <div className="flex gap-4">
@@ -87,9 +87,9 @@ export const CartPage: React.FC<CartPageProps> = ({ onProceedToCheckout }) => {
                         containerClassName="w-20 aspect-[3/4] rounded-xl shrink-0"
                       />
                       <div>
-                        <h4 className="font-serif font-bold text-base text-[#111111]">{item.product.name}</h4>
-                        <p className="text-xs text-[#6B7280]">{item.product.subtitle}</p>
-                        <div className="flex gap-3 text-[11px] text-[#6B7280] mt-2">
+                        <h4 className="font-serif font-bold text-base text-[#641E2B]">{item.product.name}</h4>
+                        <p className="text-xs text-[#5C554E]">{item.product.subtitle}</p>
+                        <div className="flex gap-3 text-[11px] text-[#5C554E] mt-2">
                           <span>Size: <strong>{item.selectedSize}</strong></span>
                           <span>•</span>
                           <span>Color: <strong>{item.selectedColor.name}</strong></span>
@@ -98,13 +98,13 @@ export const CartPage: React.FC<CartPageProps> = ({ onProceedToCheckout }) => {
                     </div>
 
                     <div className="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-6 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#FFFFFF]">
-                      <div className="flex items-center border border-[#E5E7EB] rounded-xl overflow-hidden bg-[#FFFFFF]">
-                        <button onClick={() => updateQuantity(item.id, item.quantity - 1)} className="px-3 py-1 text-xs font-bold text-[#171717]">-</button>
-                        <span className="px-3 py-1 text-xs font-bold text-[#111111]">{item.quantity}</span>
-                        <button onClick={() => updateQuantity(item.id, item.quantity + 1)} className="px-3 py-1 text-xs font-bold text-[#171717]">+</button>
+                      <div className="flex items-center border border-[#E6DFD3] rounded-xl overflow-hidden bg-[#FFFFFF]">
+                        <button onClick={() => updateQuantity(item.id, item.quantity - 1)} className="px-3 py-1 text-xs font-bold text-[#292522]">-</button>
+                        <span className="px-3 py-1 text-xs font-bold text-[#641E2B]">{item.quantity}</span>
+                        <button onClick={() => updateQuantity(item.id, item.quantity + 1)} className="px-3 py-1 text-xs font-bold text-[#292522]">+</button>
                       </div>
 
-                      <span className="font-serif text-lg font-bold text-[#111111]">
+                      <span className="font-serif text-lg font-bold text-[#641E2B]">
                         {formatPrice(item.product.price * item.quantity)}
                       </span>
 
@@ -117,13 +117,13 @@ export const CartPage: React.FC<CartPageProps> = ({ onProceedToCheckout }) => {
               </div>
             </div>
 
-            <div className="lg:col-span-4 bg-white p-6 border border-[#E5E7EB] rounded-2xl shadow-xs space-y-6 self-start">
-              <h3 className="font-serif text-xl font-bold text-[#111111] border-b border-[#E5E7EB] pb-3">Order Summary</h3>
+            <div className="lg:col-span-4 bg-white p-6 border border-[#E6DFD3] rounded-2xl shadow-xs space-y-6 self-start">
+              <h3 className="font-serif text-xl font-bold text-[#641E2B] border-b border-[#E6DFD3] pb-3">Order Summary</h3>
               
               <div>
                 {appliedPromoCode ? (
-                  <div className="flex items-center justify-between bg-[#FFFFFF] p-2.5 border border-[#C5A15A] text-xs rounded-xl">
-                    <span className="font-bold text-[#111111]">Code "{appliedPromoCode}" Applied</span>
+                  <div className="flex items-center justify-between bg-[#FFFFFF] p-2.5 border border-[#B99A61] text-xs rounded-xl">
+                    <span className="font-bold text-[#641E2B]">Code "{appliedPromoCode}" Applied</span>
                     <button onClick={removePromoCode} className="text-red-700 font-bold hover:underline">Remove</button>
                   </div>
                 ) : (
@@ -133,26 +133,26 @@ export const CartPage: React.FC<CartPageProps> = ({ onProceedToCheckout }) => {
                       placeholder="Promo Code"
                       value={code}
                       onChange={(e) => setCode(e.target.value)}
-                      className="flex-1 border border-[#E5E7EB] px-3.5 py-2 text-xs focus:outline-none focus:border-[#C5A15A] rounded-xl"
+                      className="flex-1 border border-[#E6DFD3] px-3.5 py-2 text-xs focus:outline-none focus:border-[#B99A61] rounded-xl"
                     />
-                    <button type="submit" className="bg-[#111111] text-[#FFFFFF] px-4 py-2 text-xs font-bold uppercase rounded-xl">Apply</button>
+                    <button type="submit" className="bg-[#641E2B] text-[#FFFFFF] px-4 py-2 text-xs font-bold uppercase rounded-xl">Apply</button>
                   </form>
                 )}
                 {msg && <p className={`text-[10px] mt-1 ${msg.success ? 'text-green-700 font-bold' : 'text-red-600'}`}>{msg.message}</p>}
               </div>
 
-              <div className="space-y-2 text-xs text-[#6B7280]">
-                <div className="flex justify-between"><span>Bag Subtotal</span><span className="font-semibold text-[#171717]">{formatPrice(subtotal)}</span></div>
+              <div className="space-y-2 text-xs text-[#5C554E]">
+                <div className="flex justify-between"><span>Bag Subtotal</span><span className="font-semibold text-[#292522]">{formatPrice(subtotal)}</span></div>
                 {discount > 0 && <div className="flex justify-between text-green-700"><span>Promo Discount</span><span>-{formatPrice(discount)}</span></div>}
                 <div className="flex justify-between"><span>Estimated Delivery</span><span>{shippingFee === 0 ? 'Complimentary Free' : formatPrice(shippingFee)}</span></div>
-                <div className="flex justify-between text-base font-serif font-bold text-[#111111] pt-3 border-t border-[#E5E7EB]">
+                <div className="flex justify-between text-base font-serif font-bold text-[#641E2B] pt-3 border-t border-[#E6DFD3]">
                   <span>Total Amount</span><span>{formatPrice(total)}</span>
                 </div>
               </div>
 
               <button
                 onClick={onProceedToCheckout}
-                className="w-full bg-[#111111] text-[#FFFFFF] hover:bg-[#C5A15A] hover:text-[#111111] py-4 text-xs font-bold uppercase tracking-widest transition-all flex items-center justify-center gap-2 border border-[#C5A15A] rounded-xl shadow-md"
+                className="w-full bg-[#641E2B] text-[#FFFFFF] hover:bg-[#B99A61] hover:text-[#641E2B] py-4 text-xs font-bold uppercase tracking-widest transition-all flex items-center justify-center gap-2 border border-[#B99A61] rounded-xl shadow-md"
               >
                 <span>Proceed to Checkout</span>
                 <ArrowRight className="w-4 h-4" />
