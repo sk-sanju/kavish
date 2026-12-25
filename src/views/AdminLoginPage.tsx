@@ -2,100 +2,112 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ShieldCheck, Lock, Mail, ArrowRight, AlertCircle, ArrowLeft, Eye, EyeOff } from 'lucide-react';
+import { ArrowLeft, AlertCircle, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
-export const AdminLoginPage: React.FC = () => {
-  const router = useRouter();
-  const { loginAdmin, adminProfile } = useAuth();
+const logoImg = '/assets/logo.png';
 
-  const [emailOrPhone, setEmailOrPhone] = useState(adminProfile.email || 'admin@kavishhandlooms.com');
+interface AdminLoginPageProps {
+  onSuccess?: (role: 'owner' | 'staff') => void;
+}
+
+export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onSuccess }) => {
+  const router = useRouter();
+  const { loginAdmin } = useAuth();
+
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleLoginSubmit = (e: React.FormEvent) => {
+  const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
-    const success = loginAdmin(emailOrPhone, password);
-    if (success) {
-      router.push('/admin');
-    } else {
-      setErrorMsg('Invalid email/phone or password credentials.');
+    setIsSubmitting(true);
+
+    try {
+      const res = await fetch('/api/admin/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok || !data?.authenticated) {
+        setErrorMsg(data?.error || 'Incorrect email or password.');
+        return;
+      }
+
+      // Keep existing client AuthContext in sync so all existing admin screens continue working
+      loginAdmin(email, password);
+      if (onSuccess) {
+        onSuccess(data.session?.role === 'staff' ? 'staff' : 'owner');
+      } else {
+        router.push('/admin');
+      }
+    } catch {
+      setErrorMsg('Could not reach the server. Please try again.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="min-h-[85vh] bg-[#FFFFFF] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 animate-fadeIn">
-      <div className="max-w-md w-full space-y-6 bg-white p-8 sm:p-10 border border-[#C5A15A] rounded-3xl shadow-2xl relative">
-        
-        <button
-          onClick={() => router.push('/')}
-          className="absolute top-6 left-6 text-xs text-[#6B7280] hover:text-[#111111] flex items-center gap-1 font-semibold cursor-pointer transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Return to Store</span>
-        </button>
-
-        <div className="text-center space-y-3 pt-4">
-          <div className="w-16 h-16 rounded-full bg-[#111111] text-[#C5A15A] flex items-center justify-center mx-auto shadow-md border border-[#C5A15A]/40">
-            <ShieldCheck className="w-8 h-8" />
-          </div>
-
-          <div>
-            <span className="text-xs uppercase tracking-[0.25em] text-[#C5A15A] font-bold block">
-              Kuthampully Atelier Portal
-            </span>
-            <h1 className="font-serif text-3xl font-bold text-[#111111] mt-1">
-              Admin Login
-            </h1>
-            <p className="text-xs text-[#6B7280] mt-1 font-light">
-              Authorized staff access for catalog, orders &amp; store ERP management.
-            </p>
-          </div>
+    <div className="min-h-screen bg-[#F8F5EF] flex items-center justify-center p-4 font-sans text-[#292522]">
+      <div className="w-full max-w-sm bg-[#FFFFFF] border border-[#E6DFD3] rounded-md p-6 sm:p-8 space-y-6">
+        <div className="space-y-2">
+          <img src={logoImg} alt="Kavish Handlooms" className="h-9 w-auto object-contain" />
+          <h1 className="text-lg font-semibold text-[#292522] pt-2">Shop Admin Sign In</h1>
+          <p className="text-sm text-[#5C554E]">
+            Sign in with your owner or staff account.
+          </p>
         </div>
 
         {errorMsg && (
-          <div className="p-3.5 bg-red-100 border border-red-300 text-red-800 text-xs rounded-2xl flex items-center gap-2 font-medium">
+          <div className="p-3 bg-[#F9EDED] border border-[#7F1D1D]/25 text-[#7F1D1D] text-sm rounded-md flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{errorMsg}</span>
           </div>
         )}
 
-        {/* LOGIN FORM */}
-        <form onSubmit={handleLoginSubmit} className="space-y-4 text-xs">
+        <form onSubmit={handleLoginSubmit} className="space-y-4">
           <div>
-            <label className="block text-[#6B7280] font-semibold mb-1.5">Admin Email / Phone *</label>
-            <div className="relative">
-              <Mail className="w-4 h-4 text-gray-400 absolute left-3.5 top-3.5" />
-              <input
-                type="text"
-                required
-                placeholder="admin@kavishhandlooms.com or phone"
-                value={emailOrPhone}
-                onChange={(e) => setEmailOrPhone(e.target.value)}
-                className="w-full border border-[#E5E7EB] pl-10 pr-4 py-3 rounded-xl focus:outline-none focus:border-[#C5A15A] bg-[#FFFFFF] text-xs text-[#111111] font-medium"
-              />
-            </div>
+            <label htmlFor="admin-email" className="block text-xs font-medium text-[#5C554E] mb-1">
+              Email
+            </label>
+            <input
+              id="admin-email"
+              type="email"
+              required
+              autoComplete="username"
+              placeholder="admin@kavishhandlooms.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full border border-[#E6DFD3] px-3 py-2 rounded-md text-sm text-[#292522] bg-[#FFFFFF] focus:outline-none focus:border-[#641E2B]"
+            />
           </div>
 
           <div>
-            <label className="block text-[#6B7280] font-semibold mb-1.5">Admin Password *</label>
+            <label htmlFor="admin-password" className="block text-xs font-medium text-[#5C554E] mb-1">
+              Password
+            </label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-gray-400 absolute left-3.5 top-3.5" />
               <input
+                id="admin-password"
                 type={showPassword ? 'text' : 'password'}
                 required
+                autoComplete="current-password"
                 placeholder="Enter password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full border border-[#E5E7EB] pl-10 pr-10 py-3 rounded-xl focus:outline-none focus:border-[#C5A15A] bg-[#FFFFFF] text-xs font-mono text-[#111111]"
+                className="w-full border border-[#E6DFD3] px-3 pr-10 py-2 rounded-md text-sm text-[#292522] bg-[#FFFFFF] focus:outline-none focus:border-[#641E2B]"
               />
               <button
                 type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-3.5 text-gray-400 hover:text-[#111111] p-0.5 cursor-pointer"
-                title={showPassword ? 'Hide password' : 'Show password'}
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#5C554E] hover:text-[#292522] p-0.5 cursor-pointer"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -104,19 +116,21 @@ export const AdminLoginPage: React.FC = () => {
 
           <button
             type="submit"
-            className="w-full bg-[#111111] text-[#FFFFFF] hover:bg-[#C5A15A] hover:text-[#111111] py-4 text-xs font-bold uppercase tracking-widest transition-all rounded-xl flex items-center justify-center gap-2 border border-[#C5A15A] shadow-lg cursor-pointer"
+            disabled={isSubmitting}
+            className="w-full bg-[#641E2B] hover:bg-[#4A141E] text-[#FFFFFF] py-2.5 rounded-md text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50"
           >
-            <span>Authenticate &amp; Open Console</span>
-            <ArrowRight className="w-4 h-4" />
+            {isSubmitting ? 'Signing in...' : 'Sign in'}
           </button>
         </form>
 
-        <div className="pt-4 border-t border-[#E5E7EB] text-center">
-          <p className="text-[11px] text-[#6B7280]">
-            Kavish Kuthampully Master Handloom Unit • Reg No. 2011
-          </p>
-        </div>
-
+        <button
+          type="button"
+          onClick={() => router.push('/')}
+          className="inline-flex items-center gap-1.5 text-xs text-[#5C554E] hover:text-[#292522] cursor-pointer"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>Back to store</span>
+        </button>
       </div>
     </div>
   );

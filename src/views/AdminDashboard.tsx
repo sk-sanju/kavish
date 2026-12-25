@@ -1,69 +1,97 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../context/AuthContext';
 import { AdminLayout, type AdminTab } from '../components/admin/AdminLayout';
 import { AdminLoginPage } from './AdminLoginPage';
 import { DashboardOverview } from '../components/admin/DashboardOverview';
-import { BannerManagement } from '../components/admin/BannerManagement';
 import { ProductManagement } from '../components/admin/ProductManagement';
-import { CategoryManagement } from '../components/admin/CategoryManagement';
 import { OrderManagement } from '../components/admin/OrderManagement';
-import { OrderPipeline } from '../components/admin/OrderPipeline';
-import { InventoryManagement } from '../components/admin/InventoryManagement';
 import { ReturnsRefundsManagement } from '../components/admin/ReturnsRefundsManagement';
 import { CustomerManagement } from '../components/admin/CustomerManagement';
-import { DiscountManagement } from '../components/admin/DiscountManagement';
-import { ShippingManagement } from '../components/admin/ShippingManagement';
-import { FinancialManagement } from '../components/admin/FinancialManagement';
 import { AnalyticsReports } from '../components/admin/AnalyticsReports';
-import { ContentManagement } from '../components/admin/ContentManagement';
-import { ReviewManagement } from '../components/admin/ReviewManagement';
-import { RoleManagement } from '../components/admin/RoleManagement';
-import { AuditTrail } from '../components/admin/AuditTrail';
 import { SettingsManagement } from '../components/admin/SettingsManagement';
-import { NotificationCenter } from '../components/admin/NotificationCenter';
 
 export const AdminDashboard: React.FC = () => {
-  const { isAdminLoggedIn } = useAuth();
+  const { isAdminLoggedIn, refreshAdminOrders } = useAuth();
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<AdminTab>('overview');
+  const [activeTab, setActiveTab] = useState<AdminTab>('orders');
+  const [sessionChecked, setSessionChecked] = useState(false);
+  const [serverAuthenticated, setServerAuthenticated] = useState(false);
+  const [role, setRole] = useState<'owner' | 'staff'>('owner');
 
-  if (!isAdminLoggedIn) {
-    return <AdminLoginPage />;
+  useEffect(() => {
+    let active = true;
+    fetch('/api/admin/session')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active) return;
+        if (data?.authenticated) {
+          setServerAuthenticated(true);
+          setRole(data.session?.role === 'staff' ? 'staff' : 'owner');
+          refreshAdminOrders();
+        } else {
+          setServerAuthenticated(false);
+        }
+      })
+      .catch(() => {
+        if (active) setServerAuthenticated(false);
+      })
+      .finally(() => {
+        if (active) setSessionChecked(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isAdminLoggedIn]);
+
+  if (!sessionChecked) {
+    return (
+      <div className="min-h-screen bg-[#F8F5EF] flex items-center justify-center text-sm text-[#5C554E]">
+        Loading shop admin...
+      </div>
+    );
   }
+
+  if (!serverAuthenticated) {
+    return (
+      <AdminLoginPage
+        onSuccess={(signedInRole) => {
+          setRole(signedInRole);
+          setServerAuthenticated(true);
+          refreshAdminOrders();
+        }}
+      />
+    );
+  }
+
+  const isOwnerRole = role === 'owner';
 
   return (
     <AdminLayout
       activeTab={activeTab}
-      setActiveTab={setActiveTab}
+      setActiveTab={(tab) => {
+        if (!isOwnerRole && (tab === 'analytics' || tab === 'settings')) {
+          return;
+        }
+        setActiveTab(tab);
+      }}
       onNavigateHome={() => router.push('/')}
+      isOwnerRole={isOwnerRole}
     >
-      {activeTab === 'overview' && <DashboardOverview onNavigateTab={setActiveTab} />}
-      {activeTab === 'orders' && <OrderManagement />}
-      {activeTab === 'pipeline' && <OrderPipeline />}
-      {activeTab === 'products' && <ProductManagement />}
-      {activeTab === 'categories' && <CategoryManagement />}
-      {activeTab === 'inventory' && <InventoryManagement />}
-      {activeTab === 'customers' && <CustomerManagement />}
-      {activeTab === 'discounts' && <DiscountManagement />}
-      {activeTab === 'financials' && <FinancialManagement />}
-      {activeTab === 'shipping' && <ShippingManagement />}
-      {activeTab === 'returns' && <ReturnsRefundsManagement />}
-      {activeTab === 'reviews' && <ReviewManagement />}
-      {activeTab === 'analytics' && <AnalyticsReports />}
-      {activeTab === 'roles' && <RoleManagement />}
-      {activeTab === 'settings' && <SettingsManagement />}
-      {activeTab === 'banners' && <BannerManagement />}
-      {activeTab === 'content' && <ContentManagement />}
-      {activeTab === 'audit' && <AuditTrail />}
-      {activeTab === 'notifications' && (
-        <>
-          <DashboardOverview onNavigateTab={setActiveTab} />
-          <NotificationCenter onClose={() => setActiveTab('overview')} />
-        </>
+      {activeTab === 'overview' && (
+        <DashboardOverview
+          isOwnerRole={isOwnerRole}
+          onNavigateTab={(tab) => setActiveTab(tab)}
+        />
       )}
+      {activeTab === 'orders' && <OrderManagement isOwnerRole={isOwnerRole} />}
+      {activeTab === 'products' && <ProductManagement isOwnerRole={isOwnerRole} />}
+      {activeTab === 'returns' && <ReturnsRefundsManagement isOwnerRole={isOwnerRole} />}
+      {activeTab === 'customers' && <CustomerManagement isOwnerRole={isOwnerRole} />}
+      {activeTab === 'analytics' && isOwnerRole && <AnalyticsReports />}
+      {activeTab === 'settings' && isOwnerRole && <SettingsManagement />}
     </AdminLayout>
   );
 };

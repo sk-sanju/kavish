@@ -1,348 +1,465 @@
 'use client';
 
-import React, { useState } from 'react';
-import {
-  Search, Plus, Edit, Trash2, Copy, CheckCircle2, XCircle, Sparkles
-} from 'lucide-react';
+import React, { useState, useMemo } from 'react';
+import { Search, Plus, Pencil, Trash2, Check, X, AlertCircle } from 'lucide-react';
 import { useProducts } from '../../context/ProductContext';
-import { useCurrency } from '../../context/CurrencyContext';
 import { useAdmin } from '../../context/AdminContext';
-import { ProductEditorModal } from './ProductEditorModal';
-import { OptimizedImage } from '../common/OptimizedImage';
+import { useAuth } from '../../context/AuthContext';
+import { ProductFormPage } from './ProductFormPage';
+import { formatRupees } from '../../utils/adminFormat';
+import { toTitleCase, getCanonicalCategoryName } from '../../utils/format';
 import type { Product } from '../../types';
 
-export const ProductManagement: React.FC = () => {
-  const { products, addProduct, updateProduct, deleteProduct, toggleStockStatus } = useProducts();
-  const { formatPrice } = useCurrency();
+interface ProductManagementProps {
+  isOwnerRole?: boolean;
+}
+
+export const ProductManagement: React.FC<ProductManagementProps> = ({ isOwnerRole = true }) => {
+  const { products, addProduct, updateProduct, deleteProduct } = useProducts();
   const { addAuditLog } = useAdmin();
+  const { adminProfile } = useAuth();
 
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [stockFilter, setStockFilter] = useState('all');
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [editingProduct, setEditingProduct] = useState<Partial<Product> | null>(null);
-  const [showEditorModal, setShowEditorModal] = useState(false);
 
-  // Filtered Products List
-  const filteredProducts = products.filter(p => {
-    const matchesSearch =
-      p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      p.sku.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      p.subcategory.toLowerCase().includes(searchTerm.toLowerCase());
-    
-    const matchesCategory = categoryFilter === 'all' || p.category === categoryFilter;
-    const matchesStock =
-      stockFilter === 'all' ||
-      (stockFilter === 'instock' && p.inStock) ||
-      (stockFilter === 'out' && !p.inStock);
+  const [showForm, setShowForm] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
 
-    return matchesSearch && matchesCategory && matchesStock;
-  });
+  // Quick inline edit state for price & stock
+  const [quickEditId, setQuickEditId] = useState<string | null>(null);
+  const [quickPrice, setQuickPrice] = useState('');
+  const [quickStock, setQuickStock] = useState('');
 
-  const handleSelectAll = (checked: boolean) => {
-    if (checked) {
-      setSelectedIds(filteredProducts.map(p => p.id));
-    } else {
-      setSelectedIds([]);
-    }
-  };
+  const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
-  const handleToggleSelect = (id: string) => {
-    if (selectedIds.includes(id)) {
-      setSelectedIds(selectedIds.filter(i => i !== id));
-    } else {
-      setSelectedIds([...selectedIds, id]);
-    }
-  };
+  const filteredProducts = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    return products.filter((p) => {
+      if (categoryFilter !== 'all' && p.category !== categoryFilter) return false;
+      const qty = p.stockCount ?? (p.inStock ? 10 : 0);
+      const lowLimit = p.lowStockThreshold ?? 5;
+      if (stockFilter === 'instock' && qty <= 0) return false;
+      if (stockFilter === 'low' && (qty <= 0 || qty > lowLimit)) return false;
+      if (stockFilter === 'out' && qty > 0) return false;
 
-  const handleBulkDelete = () => {
-    if (selectedIds.length === 0) return;
-    if (window.confirm(`Are you sure you want to delete ${selectedIds.length} selected products?`)) {
-      selectedIds.forEach(id => deleteProduct(id));
-      setSelectedIds([]);
-      addAuditLog({
-        adminName: 'Sanjay Suresh (Super Admin)',
-        adminRole: 'Super Admin',
-        action: `Bulk deleted ${selectedIds.length} products`,
-        entity: 'Product',
-        entityId: 'bulk'
-      });
-    }
-  };
-
-  const handleDuplicate = (p: Product) => {
-    const duplicatedForm: Partial<Product> = {
-      ...p,
-      name: `${p.name} (Copy)`,
-      sku: `${p.sku}-COPY`,
-      id: undefined
-    };
-    addProduct(duplicatedForm);
-    addAuditLog({
-      adminName: 'Sanjay Suresh (Super Admin)',
-      adminRole: 'Super Admin',
-      action: `Duplicated product ${p.name}`,
-      entity: 'Product',
-      entityId: p.id
+      if (!q) return true;
+      return (
+        p.name.toLowerCase().includes(q) ||
+        (p.sku || '').toLowerCase().includes(q) ||
+        (p.fabric || '').toLowerCase().includes(q)
+      );
     });
+  }, [products, searchTerm, categoryFilter, stockFilter]);
+
+  const syncProductToServer = async (product: Product) => {
+    const res = await fetch('/api/products', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(product),
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data?.error || 'Server rejected this product update.');
+    }
   };
 
-  const handleSaveProduct = (form: Partial<Product>) => {
-    if (form.id) {
-      updateProduct(form as Product);
-      addAuditLog({
-        adminName: 'Sanjay Suresh (Super Admin)',
-        adminRole: 'Super Admin',
-        action: `Updated product details for ${form.name}`,
-        entity: 'Product',
-        entityId: form.id
-      });
+  const handleSaveForm = async (product: Product, isNew: boolean) => {
+    await syncProductToServer(product);
+    if (isNew) {
+      addProduct(product);
     } else {
-      addProduct(form);
-      addAuditLog({
-        adminName: 'Sanjay Suresh (Super Admin)',
-        adminRole: 'Super Admin',
-        action: `Added new product to catalog: ${form.name}`,
-        entity: 'Product',
-        entityId: 'new'
-      });
+      updateProduct(product);
     }
-    setShowEditorModal(false);
+
+    addAuditLog({
+      adminName: adminProfile?.name || 'Admin',
+      adminRole: isOwnerRole ? 'Owner' : 'Staff',
+      action: isNew ? `Added product: ${product.name}` : `Updated product: ${product.name}`,
+      entity: 'Product',
+      entityId: product.id,
+      newValue: `${formatRupees(product.price)} / stock ${product.stockCount ?? 0}`,
+    });
+
+    setShowForm(false);
     setEditingProduct(null);
+    setFeedback({ type: 'ok', text: isNew ? `Added "${product.name}".` : `Saved "${product.name}".` });
   };
+
+  const startQuickEdit = (p: Product) => {
+    setQuickEditId(p.id);
+    setQuickPrice(String(p.price));
+    setQuickStock(String(p.stockCount ?? (p.inStock ? 10 : 0)));
+    setFeedback(null);
+  };
+
+  const saveQuickEdit = async (p: Product) => {
+    const nextPrice = Math.max(1, Math.round(Number(quickPrice) || p.price));
+    const nextStock = Math.max(0, Math.floor(Number(quickStock) || 0));
+    const updated: Product = {
+      ...p,
+      price: nextPrice,
+      stockCount: nextStock,
+      inStock: nextStock > 0,
+      discountPercentage:
+        p.originalPrice && p.originalPrice > nextPrice
+          ? Math.round(((p.originalPrice - nextPrice) / p.originalPrice) * 100)
+          : undefined,
+      updatedAt: new Date().toISOString(),
+    };
+
+    try {
+      await syncProductToServer(updated);
+      updateProduct(updated);
+      addAuditLog({
+        adminName: adminProfile?.name || 'Admin',
+        adminRole: isOwnerRole ? 'Owner' : 'Staff',
+        action: `Quick edit: ${p.name}`,
+        entity: 'Product',
+        entityId: p.id,
+        previousValue: `${formatRupees(p.price)} / stock ${p.stockCount ?? 0}`,
+        newValue: `${formatRupees(nextPrice)} / stock ${nextStock}`,
+      });
+      setQuickEditId(null);
+      setFeedback({ type: 'ok', text: `Updated price and stock for "${toTitleCase(p.name)}".` });
+    } catch (err: any) {
+      setFeedback({ type: 'err', text: err?.message || 'Could not save quick edit.' });
+    }
+  };
+
+  const handleDelete = async (p: Product) => {
+    if (!isOwnerRole) {
+      setFeedback({ type: 'err', text: 'Only the owner can delete products.' });
+      return;
+    }
+    if (!window.confirm(`Delete "${toTitleCase(p.name)}"? This cannot be undone.`)) return;
+
+    try {
+      const res = await fetch(`/api/products?id=${encodeURIComponent(p.id)}`, { method: 'DELETE' });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data?.error || 'Could not delete product.');
+      }
+      deleteProduct(p.id);
+      addAuditLog({
+        adminName: adminProfile?.name || 'Admin',
+        adminRole: 'Owner',
+        action: `Deleted product: ${p.name}`,
+        entity: 'Product',
+        entityId: p.id,
+      });
+      setFeedback({ type: 'ok', text: `Deleted "${toTitleCase(p.name)}".` });
+    } catch (err: any) {
+      setFeedback({ type: 'err', text: err?.message || 'Could not delete product.' });
+    }
+  };
+
+  // Single-page Add / Edit form
+  if (showForm) {
+    return (
+      <ProductFormPage
+        initialProduct={editingProduct}
+        onSave={handleSaveForm}
+        onCancel={() => {
+          setShowForm(false);
+          setEditingProduct(null);
+        }}
+      />
+    );
+  }
+
+  const lowStockCount = products.filter((p) => {
+    const qty = p.stockCount ?? (p.inStock ? 10 : 0);
+    return qty > 0 && qty <= (p.lowStockThreshold ?? 5);
+  }).length;
 
   return (
-    <div className="space-y-6 animate-fadeIn">
-      
-      {/* Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E5E7EB] pb-5">
+    <div className="space-y-4">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#C5A15A] block">
-            Catalog Management &amp; Stock Control
-          </span>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#111111] mt-0.5">
-            Store Product Catalog ({products.length})
-          </h1>
+          <h1 className="text-xl font-semibold text-[#292522]">Products</h1>
+          <p className="text-sm text-[#5C554E] tabular-nums">
+            {products.length} products
+            {lowStockCount > 0 ? ` • ${lowStockCount} low on stock` : ''}
+          </p>
         </div>
 
         <button
+          type="button"
           onClick={() => {
             setEditingProduct(null);
-            setShowEditorModal(true);
+            setShowForm(true);
+            setFeedback(null);
           }}
-          className="bg-[#111111] text-[#FFFFFF] px-5 py-3 text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-[#C5A15A] hover:text-[#111111] transition-all flex items-center gap-2 border border-[#C5A15A] shadow-sm self-start sm:self-auto cursor-pointer"
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-[#641E2B] hover:bg-[#4A141E] text-[#FFFFFF] text-sm font-semibold rounded-md cursor-pointer shrink-0"
         >
-          <Plus className="w-4 h-4 text-[#C5A15A]" />
-          <span>Add New Product</span>
+          <Plus className="w-4 h-4" />
+          <span>Add product</span>
         </button>
       </div>
 
-      {/* Filter & Search Toolbar */}
-      <div className="bg-white p-4 border border-[#E5E7EB] rounded-2xl shadow-xs flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
-        
-        {/* Search Input */}
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-3" />
+      {feedback && (
+        <div
+          className={`px-3.5 py-2.5 rounded-md border text-sm flex items-center gap-2 ${
+            feedback.type === 'ok'
+              ? 'bg-[#ECF4EF] border-[#23533A]/25 text-[#23533A]'
+              : 'bg-[#F9EDED] border-[#7F1D1D]/25 text-[#7F1D1D]'
+          }`}
+        >
+          {feedback.type === 'ok' ? <Check className="w-4 h-4 shrink-0" /> : <AlertCircle className="w-4 h-4 shrink-0" />}
+          <span>{feedback.text}</span>
+        </div>
+      )}
+
+      {/* Search & Filters */}
+      <div className="flex flex-col sm:flex-row gap-2">
+        <div className="relative flex-1 sm:max-w-sm">
+          <Search className="w-4 h-4 text-[#5C554E] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
-            type="text"
-            placeholder="Search by product title, SKU, or subcategory..."
+            type="search"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full border border-[#E5E7EB] pl-10 pr-4 py-2 text-xs focus:outline-none focus:border-[#C5A15A] rounded-xl bg-[#FFFFFF] text-[#111111]"
+            placeholder="Search name, SKU or fabric"
+            aria-label="Search products"
+            className="w-full pl-9 pr-3 py-2 text-sm bg-[#FFFFFF] border border-[#E6DFD3] rounded-md focus:outline-none focus:border-[#641E2B]"
           />
         </div>
 
-        {/* Filter Dropdowns */}
-        <div className="flex flex-wrap gap-2 text-xs">
-          <select
-            value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
-            className="border border-[#E5E7EB] px-3 py-2 bg-[#FFFFFF] rounded-xl font-semibold text-[#111111]"
-          >
-            <option value="all">All Departments</option>
-            <option value="women">Women</option>
-            <option value="men">Men</option>
-            <option value="kids">Kids</option>
-          </select>
+        <select
+          value={categoryFilter}
+          onChange={(e) => setCategoryFilter(e.target.value)}
+          aria-label="Filter by category"
+          className="px-3 py-2 text-sm bg-[#FFFFFF] border border-[#E6DFD3] rounded-md text-[#292522]"
+        >
+          <option value="all">All categories</option>
+          <option value="women">Sarees</option>
+          <option value="men">Men</option>
+          <option value="kids">Kids</option>
+        </select>
 
-          <select
-            value={stockFilter}
-            onChange={(e) => setStockFilter(e.target.value)}
-            className="border border-[#E5E7EB] px-3 py-2 bg-[#FFFFFF] rounded-xl font-semibold text-[#111111]"
-          >
-            <option value="all">All Stock Statuses</option>
-            <option value="instock">In Stock Only</option>
-            <option value="out">Out of Stock</option>
-          </select>
-
-          {selectedIds.length > 0 && (
-            <button
-              onClick={handleBulkDelete}
-              className="bg-red-600 text-white px-3 py-2 rounded-xl font-bold uppercase text-[11px] flex items-center gap-1 cursor-pointer"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-              <span>Delete ({selectedIds.length})</span>
-            </button>
-          )}
-        </div>
-
+        <select
+          value={stockFilter}
+          onChange={(e) => setStockFilter(e.target.value)}
+          aria-label="Filter by stock"
+          className="px-3 py-2 text-sm bg-[#FFFFFF] border border-[#E6DFD3] rounded-md text-[#292522]"
+        >
+          <option value="all">All stock</option>
+          <option value="instock">In stock</option>
+          <option value="low">Low stock</option>
+          <option value="out">Out of stock</option>
+        </select>
       </div>
 
-      {/* Product Table */}
-      <div className="bg-white border border-[#E5E7EB] rounded-2xl shadow-xs overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr className="bg-[#111111] text-[#FFFFFF] font-serif uppercase tracking-wider text-[10px]">
-                <th className="p-3.5 w-10 text-center">
-                  <input
-                    type="checkbox"
-                    checked={selectedIds.length === filteredProducts.length && filteredProducts.length > 0}
-                    onChange={(e) => handleSelectAll(e.target.checked)}
-                    className="accent-[#C5A15A]"
-                  />
-                </th>
-                <th className="p-3.5">Product</th>
-                <th className="p-3.5">SKU</th>
-                <th className="p-3.5">Category</th>
-                <th className="p-3.5">Price (INR)</th>
-                <th className="p-3.5">Stock</th>
-                <th className="p-3.5">Status</th>
-                <th className="p-3.5 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E5E7EB]">
-              {filteredProducts.length === 0 ? (
-                <tr>
-                  <td colSpan={8} className="p-8 text-center text-[#6B7280]">
-                    No garments matching filter criteria.
-                  </td>
+      {/* Empty State */}
+      {filteredProducts.length === 0 ? (
+        <div className="bg-[#FFFFFF] border border-[#E6DFD3] rounded-md p-10 text-center">
+          <p className="text-sm font-medium text-[#292522]">
+            {searchTerm.trim() ? 'No products match your search.' : 'No products found.'}
+          </p>
+        </div>
+      ) : (
+        <>
+          {/* Desktop Table with Quick Inline Edit */}
+          <div className="hidden md:block bg-[#FFFFFF] border border-[#E6DFD3] rounded-md overflow-x-auto">
+            <table className="w-full text-sm border-collapse">
+              <thead>
+                <tr className="border-b border-[#E6DFD3] bg-[#FCFBF8] text-left text-xs font-semibold text-[#5C554E]">
+                  <th className="py-2.5 px-3">Product</th>
+                  <th className="py-2.5 px-3">Category</th>
+                  <th className="py-2.5 px-3 text-right">Price</th>
+                  <th className="py-2.5 px-3 text-right">Stock</th>
+                  <th className="py-2.5 px-3 text-right">Actions</th>
                 </tr>
-              ) : (
-                filteredProducts.map(p => (
-                  <tr key={p.id} className="hover:bg-[#FFFFFF]/60 transition-colors">
-                    <td className="p-3.5 text-center">
-                      <input
-                        type="checkbox"
-                        checked={selectedIds.includes(p.id)}
-                        onChange={() => handleToggleSelect(p.id)}
-                        className="accent-[#111111]"
-                      />
-                    </td>
+              </thead>
+              <tbody className="divide-y divide-[#E6DFD3]">
+                {filteredProducts.map((p) => {
+                  const isQuickEditing = quickEditId === p.id;
+                  const qty = p.stockCount ?? (p.inStock ? 10 : 0);
+                  const isLow = qty > 0 && qty <= (p.lowStockThreshold ?? 5);
 
-                    <td className="p-3.5">
-                      <div className="flex items-center gap-3">
-                        <OptimizedImage
-                          src={p.images[0]}
-                          alt={p.name}
-                          preset="thumbnail"
-                          aspectRatio="3/4"
-                          containerClassName="w-10 h-12 rounded-lg bg-[#FFFFFF] border border-[#E5E7EB] shrink-0"
-                        />
-                        <div>
-                          <div className="flex items-center gap-1.5">
-                            <h4 className="font-bold text-[#111111] text-xs line-clamp-1">{p.name}</h4>
-                            {p.isFeatured && (
-                              <span className="text-[9px] bg-[#C5A15A]/20 text-[#111111] border border-[#C5A15A]/40 px-1 rounded font-bold uppercase shrink-0">
-                                Featured
-                              </span>
+                  return (
+                    <tr key={p.id} className="hover:bg-[#FCFBF8]">
+                      <td className="py-2 px-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <img
+                            src={p.images?.[0] || '/assets/categories/women_kasavu.jpg'}
+                            alt={p.name}
+                            className="w-9 h-12 object-cover rounded-sm border border-[#E6DFD3] shrink-0"
+                          />
+                          <div className="min-w-0">
+                            <div className="font-medium text-[#292522] truncate max-w-[300px]">
+                              {toTitleCase(p.name)}
+                            </div>
+                            <div className="text-xs text-[#5C554E] truncate max-w-[300px]">
+                              {p.sku || '—'}
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+
+                      <td className="py-2 px-3 text-[#5C554E] whitespace-nowrap">
+                        {getCanonicalCategoryName(p.category)}
+                      </td>
+
+                      <td className="py-2 px-3 text-right tabular-nums whitespace-nowrap">
+                        {isQuickEditing ? (
+                          <input
+                            type="number"
+                            min={1}
+                            value={quickPrice}
+                            onChange={(e) => setQuickPrice(e.target.value)}
+                            className="w-24 px-2 py-1 text-right text-sm border border-[#641E2B] rounded-sm tabular-nums"
+                            aria-label="Quick edit price"
+                          />
+                        ) : (
+                          <div>
+                            <span className="font-semibold text-[#292522]">{formatRupees(p.price)}</span>
+                            {p.originalPrice && p.originalPrice > p.price && (
+                              <div className="text-[11px] text-[#5C554E] line-through">
+                                {formatRupees(p.originalPrice)}
+                              </div>
                             )}
                           </div>
-                          <span className="text-[10px] text-[#6B7280]">{p.subcategory} • {p.fabric}</span>
-                        </div>
+                        )}
+                      </td>
+
+                      <td className="py-2 px-3 text-right tabular-nums whitespace-nowrap">
+                        {isQuickEditing ? (
+                          <input
+                            type="number"
+                            min={0}
+                            value={quickStock}
+                            onChange={(e) => setQuickStock(e.target.value)}
+                            className="w-20 px-2 py-1 text-right text-sm border border-[#641E2B] rounded-sm tabular-nums"
+                            aria-label="Quick edit stock"
+                          />
+                        ) : (
+                          <span
+                            className={`inline-block text-xs font-medium px-2 py-0.5 rounded-sm border ${
+                              qty === 0
+                                ? 'bg-[#F9EDED] text-[#7F1D1D] border-[#7F1D1D]/25'
+                                : isLow
+                                ? 'bg-[#FDF4E3] text-[#7A5618] border-[#B99A61]/50'
+                                : 'bg-[#ECF4EF] text-[#23533A] border-[#23533A]/25'
+                            }`}
+                          >
+                            {qty === 0 ? 'Out of stock' : `${qty} left`}
+                          </span>
+                        )}
+                      </td>
+
+                      <td className="py-2 px-3 text-right whitespace-nowrap">
+                        {isQuickEditing ? (
+                          <div className="inline-flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => saveQuickEdit(p)}
+                              className="px-2.5 py-1 text-xs font-medium bg-[#641E2B] text-[#FFFFFF] rounded-md cursor-pointer inline-flex items-center gap-1"
+                            >
+                              <Check className="w-3.5 h-3.5" /> Save
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setQuickEditId(null)}
+                              className="p-1 text-[#5C554E] hover:text-[#292522] cursor-pointer"
+                              aria-label="Cancel quick edit"
+                            >
+                              <X className="w-4 h-4" />
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="inline-flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => startQuickEdit(p)}
+                              className="px-2 py-1 text-xs text-[#292522] hover:bg-[#F8F5EF] border border-[#E6DFD3] rounded-md cursor-pointer"
+                            >
+                              Quick edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingProduct(p);
+                                setShowForm(true);
+                                setFeedback(null);
+                              }}
+                              className="p-1.5 text-[#5C554E] hover:text-[#641E2B] hover:bg-[#F8F5EF] rounded-md cursor-pointer"
+                              title="Edit full product"
+                              aria-label={`Edit ${p.name}`}
+                            >
+                              <Pencil className="w-4 h-4" />
+                            </button>
+                            {isOwnerRole && (
+                              <button
+                                type="button"
+                                onClick={() => handleDelete(p)}
+                                className="p-1.5 text-[#5C554E] hover:text-[#7F1D1D] hover:bg-[#F9EDED] rounded-md cursor-pointer"
+                                title="Delete product"
+                                aria-label={`Delete ${p.name}`}
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Mobile Stacked Cards */}
+          <div className="md:hidden space-y-2.5">
+            {filteredProducts.map((p) => {
+              const qty = p.stockCount ?? (p.inStock ? 10 : 0);
+              return (
+                <div key={p.id} className="bg-[#FFFFFF] border border-[#E6DFD3] rounded-md p-3 flex gap-3">
+                  <img
+                    src={p.images?.[0] || '/assets/categories/women_kasavu.jpg'}
+                    alt={p.name}
+                    className="w-14 h-[74px] object-cover rounded-sm border border-[#E6DFD3] shrink-0"
+                  />
+                  <div className="flex-1 min-w-0 flex flex-col justify-between">
+                    <div>
+                      <div className="font-medium text-sm text-[#292522] truncate">
+                        {toTitleCase(p.name)}
                       </div>
-                    </td>
-
-                    <td className="p-3.5 font-mono text-[11px] text-[#111111] font-semibold">{p.sku}</td>
-
-                    <td className="p-3.5 capitalize font-semibold text-[#6B7280]">{p.category}</td>
-
-                    <td className="p-3.5 font-bold font-serif text-[#111111]">
-                      {formatPrice(p.price)}
-                      {p.originalPrice && (
-                        <span className="text-[10px] text-gray-400 line-through block font-sans font-normal">
-                          {formatPrice(p.originalPrice)}
-                        </span>
-                      )}
-                    </td>
-
-                    <td className="p-3.5">
-                      <span className={`font-mono font-bold ${ (p.stockCount ?? 10) <= 5 ? 'text-red-600' : 'text-[#111111]' }`}>
-                        {p.stockCount ?? 10} Units
-                      </span>
-                      {p.variants && p.variants.length > 0 && (
-                        <span className="block text-[9px] text-[#C5A15A] font-sans font-medium">
-                          {p.variants.length} Variants
-                        </span>
-                      )}
-                    </td>
-
-                    <td className="p-3.5">
+                      <div className="flex items-center gap-2 text-xs mt-0.5 tabular-nums">
+                        <span className="font-semibold text-[#292522]">{formatRupees(p.price)}</span>
+                        <span className="text-[#5C554E]">• {qty === 0 ? 'Out of stock' : `${qty} left`}</span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 pt-2">
                       <button
-                        onClick={() => toggleStockStatus(p.id)}
-                        className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase flex items-center gap-1 border transition-all cursor-pointer ${
-                          p.inStock
-                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                            : 'bg-red-50 text-red-800 border-red-200'
-                        }`}
-                      >
-                        {p.inStock ? <CheckCircle2 className="w-3 h-3 text-emerald-600" /> : <XCircle className="w-3 h-3 text-red-600" />}
-                        <span>{p.inStock ? 'In Stock' : 'Out of Stock'}</span>
-                      </button>
-                    </td>
-
-                    <td className="p-3.5 text-right space-x-1 whitespace-nowrap">
-                      <button
+                        type="button"
                         onClick={() => {
                           setEditingProduct(p);
-                          setShowEditorModal(true);
+                          setShowForm(true);
                         }}
-                        className="p-1.5 text-[#111111] hover:bg-[#FFFFFF] rounded-lg cursor-pointer"
-                        title="Edit Product"
+                        className="px-2.5 py-1 text-xs font-medium text-[#641E2B] border border-[#E6DFD3] rounded-md cursor-pointer"
                       >
-                        <Edit className="w-4 h-4" />
+                        Edit
                       </button>
-
-                      <button
-                        onClick={() => handleDuplicate(p)}
-                        className="p-1.5 text-[#C5A15A] hover:bg-[#FFFFFF] rounded-lg cursor-pointer"
-                        title="Duplicate Product"
-                      >
-                        <Copy className="w-4 h-4" />
-                      </button>
-
-                      <button
-                        onClick={() => {
-                          if (window.confirm(`Delete ${p.name} from catalog?`)) {
-                            deleteProduct(p.id);
-                          }
-                        }}
-                        className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg cursor-pointer"
-                        title="Delete Product"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Add / Edit Product Modal */}
-      {showEditorModal && (
-        <ProductEditorModal
-          product={editingProduct}
-          onSave={handleSaveProduct}
-          onClose={() => {
-            setShowEditorModal(false);
-            setEditingProduct(null);
-          }}
-        />
+                      {isOwnerRole && (
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(p)}
+                          className="px-2.5 py-1 text-xs text-[#7F1D1D] border border-[#E6DFD3] rounded-md cursor-pointer"
+                        >
+                          Delete
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </>
       )}
-
     </div>
   );
 };

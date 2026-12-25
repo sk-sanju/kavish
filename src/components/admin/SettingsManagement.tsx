@@ -1,286 +1,326 @@
 'use client';
 
 import React, { useState } from 'react';
-import { CreditCard, ShieldCheck, CheckCircle2, User, Mail, Phone, Lock } from 'lucide-react';
+import { Check, Plus, Trash2 } from 'lucide-react';
+import { useCart } from '../../context/CartContext';
+import { useProducts } from '../../context/ProductContext';
+import { useAdmin } from '../../context/AdminContext';
 import { useAuth } from '../../context/AuthContext';
-import { 
-  getRazorpayKey, 
-  getRazorpaySecret, 
-  getRazorpayPayLink, 
-  setRazorpayConfig 
-} from '../../utils/razorpay';
+import { BannerManagement } from './BannerManagement';
+import { formatRupees, formatIndianDateTime } from '../../utils/adminFormat';
+
+type SettingsTab = 'delivery' | 'coupons' | 'banners' | 'staff' | 'activity';
 
 export const SettingsManagement: React.FC = () => {
-  const { adminProfile, updateAdminProfile } = useAuth();
+  const { shippingConfig, updateShippingConfig } = useCart();
+  const { offers, addOffer, deleteOffer } = useProducts();
+  const { auditLogs, addAuditLog } = useAdmin();
+  const { adminProfile } = useAuth();
 
-  const [adminName, setAdminName] = useState(adminProfile.name || 'Kavish Master Admin');
-  const [adminEmail, setAdminEmail] = useState(adminProfile.email || 'admin@kavishhandlooms.com');
-  const [adminPhone, setAdminPhone] = useState(adminProfile.phone || '+91 98470 12345');
-  const [adminPassword, setAdminPassword] = useState(adminProfile.password || 'admin');
-  const [adminSaveSuccess, setAdminSaveSuccess] = useState(false);
+  const [tab, setTab] = useState<SettingsTab>('delivery');
 
-  const [razorpayKeyId, setRazorpayKeyId] = useState(getRazorpayKey());
-  const [razorpaySecret, setRazorpaySecret] = useState(getRazorpaySecret());
-  const [razorpayLinkInput, setRazorpayLinkInput] = useState(getRazorpayPayLink());
-  const [saveSuccess, setSaveSuccess] = useState(false);
+  // Delivery settings
+  const [freeThreshold, setFreeThreshold] = useState(String(shippingConfig.freeShippingThreshold ?? 2000));
+  const [flatRate, setFlatRate] = useState(String(shippingConfig.standardFlatRate ?? 150));
+  const [deliverySaved, setDeliverySaved] = useState(false);
 
-  const [storeNameInput, setStoreNameInput] = useState('Kavish Luxury Handlooms');
-  const [gstinInput, setGstinInput] = useState('32AAACK1234F1Z8');
-  const [contactPhoneInput, setContactPhoneInput] = useState('+91 98470 12345');
+  // Coupon quick form
+  const [couponCode, setCouponCode] = useState('');
+  const [couponPercent, setCouponPercent] = useState('10');
+  const [couponMinOrder, setCouponMinOrder] = useState('1000');
 
-  const handleSaveAdminProfile = (e: React.FormEvent) => {
+  const handleSaveDelivery = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!adminEmail.trim() || !adminPhone.trim()) {
-      alert('Admin Email and Primary Phone (PK) cannot be empty.');
-      return;
-    }
-    updateAdminProfile({
-      name: adminName.trim(),
-      email: adminEmail.trim(),
-      phone: adminPhone.trim(),
-      password: adminPassword.trim(),
-      role: 'Super Admin'
+    const nextConfig = {
+      freeShippingThreshold: Math.max(0, Math.round(Number(freeThreshold) || 0)),
+      standardFlatRate: Math.max(0, Math.round(Number(flatRate) || 0)),
+    };
+    updateShippingConfig(nextConfig);
+    addAuditLog({
+      adminName: adminProfile?.name || 'Owner',
+      adminRole: 'Owner',
+      action: 'Updated delivery charges',
+      entity: 'Settings',
+      entityId: 'shipping',
+      newValue: `Free above ${formatRupees(nextConfig.freeShippingThreshold)}, flat ${formatRupees(nextConfig.standardFlatRate)}`,
     });
-    setAdminSaveSuccess(true);
-    setTimeout(() => setAdminSaveSuccess(false), 3000);
+    setDeliverySaved(true);
+    setTimeout(() => setDeliverySaved(false), 2500);
   };
 
-  const handleSaveRazorpay = (e: React.FormEvent) => {
+  const handleAddCoupon = (e: React.FormEvent) => {
     e.preventDefault();
-    setRazorpayConfig(razorpayKeyId, razorpaySecret, razorpayLinkInput);
-    setSaveSuccess(true);
-    setTimeout(() => setSaveSuccess(false), 3000);
+    const code = couponCode.trim().toUpperCase();
+    const pct = Math.max(1, Math.min(90, Number(couponPercent) || 10));
+    const min = Math.max(0, Number(couponMinOrder) || 0);
+    if (!code) return;
+
+    addOffer({
+      code,
+      description: min > 0 ? `${pct}% off on orders above ${formatRupees(min)}` : `${pct}% off on all orders`,
+      discountType: 'percentage',
+      discountValue: pct,
+      minOrderAmount: min,
+      isActive: true,
+    });
+    addAuditLog({
+      adminName: adminProfile?.name || 'Owner',
+      adminRole: 'Owner',
+      action: `Added coupon ${code} (${pct}% off)`,
+      entity: 'Offer',
+      entityId: code,
+    });
+    setCouponCode('');
   };
+
+  const handleDeleteCoupon = (id: string, code: string) => {
+    if (!window.confirm(`Delete coupon "${code}"?`)) return;
+    deleteOffer(id);
+    addAuditLog({
+      adminName: adminProfile?.name || 'Owner',
+      adminRole: 'Owner',
+      action: `Deleted coupon ${code}`,
+      entity: 'Offer',
+      entityId: id,
+    });
+  };
+
+  const tabs: Array<{ id: SettingsTab; label: string }> = [
+    { id: 'delivery', label: 'Delivery charges' },
+    { id: 'coupons', label: 'Coupons' },
+    { id: 'banners', label: 'Banners' },
+    { id: 'staff', label: 'Staff accounts' },
+    { id: 'activity', label: 'Activity log' },
+  ];
 
   return (
-    <div className="space-y-6 animate-fadeIn">
-      
-      {/* Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E5E7EB] pb-5">
-        <div>
-          <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#C5A15A] block">
-            System &amp; Store Configuration
-          </span>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#111111] mt-0.5">
-            Store Settings &amp; Gateway Credentials
-          </h1>
-        </div>
+    <div className="space-y-5">
+      <div>
+        <h1 className="text-xl font-semibold text-[#292522]">Settings</h1>
+        <p className="text-sm text-[#5C554E]">Owner only • Changes apply across the shop.</p>
       </div>
 
-      {/* Razorpay Payment Gateway & Security Token Configuration */}
-      <div className="bg-white p-6 border-2 border-[#C5A15A]/30 rounded-2xl shadow-sm space-y-4">
-        <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
-          <div className="flex items-center gap-2">
-            <CreditCard className="w-5 h-5 text-[#111111]" />
-            <h3 className="font-serif font-bold text-lg text-[#111111]">Razorpay API &amp; Security Token Configuration</h3>
-          </div>
-          <span className="text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 flex items-center gap-1">
-            <ShieldCheck className="w-3.5 h-3.5" /> Active Gateway Engine
-          </span>
-        </div>
+      {/* Tabs */}
+      <div className="flex items-center gap-1 overflow-x-auto border-b border-[#E6DFD3]">
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => setTab(t.id)}
+            className={`px-3 py-2 text-sm whitespace-nowrap border-b-2 cursor-pointer ${
+              tab === t.id
+                ? 'border-[#641E2B] text-[#641E2B] font-semibold'
+                : 'border-transparent text-[#5C554E] hover:text-[#292522]'
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
 
-        <p className="text-xs text-[#6B7280]">
-          Configure your Razorpay API Key ID and Key Secret (Security Token) generated from your Razorpay Dashboard. You can also specify them in your project's <code className="bg-[#FFFFFF] px-1 py-0.5 rounded text-[#111111] font-mono">.env</code> file (<code className="text-[#111111] font-mono">VITE_RAZORPAY_KEY_ID</code> and <code className="text-[#111111] font-mono">VITE_RAZORPAY_KEY_SECRET</code>).
-        </p>
-
-        <form onSubmit={handleSaveRazorpay} className="space-y-4 text-xs">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block font-semibold text-[#6B7280] mb-1">
-                Razorpay Key ID (<span className="text-gray-400 font-normal">e.g. rzp_test_... or rzp_live_...</span>)
-              </label>
-              <input
-                type="text"
-                placeholder="rzp_live_xxxxxxxxxxxx or rzp_test_xxxxxxxxxxxx"
-                value={razorpayKeyId}
-                onChange={(e) => setRazorpayKeyId(e.target.value)}
-                className="w-full border border-[#E5E7EB] p-2.5 rounded-xl bg-[#FFFFFF] font-mono text-xs font-bold text-[#111111] focus:border-[#C5A15A] outline-hidden"
-              />
-              <span className="text-[10px] text-gray-500 mt-1 block">Used by client-side checkout popup to initialize UPI / Cards modal.</span>
-            </div>
-
-            <div>
-              <label className="block font-semibold text-[#6B7280] mb-1">
-                Razorpay Key Secret / Security Token
-              </label>
-              <input
-                type="password"
-                placeholder="Paste your Razorpay Key Secret here"
-                value={razorpaySecret}
-                onChange={(e) => setRazorpaySecret(e.target.value)}
-                className="w-full border border-[#E5E7EB] p-2.5 rounded-xl bg-[#FFFFFF] font-mono text-xs text-[#111111] focus:border-[#C5A15A] outline-hidden"
-              />
-              <span className="text-[10px] text-gray-500 mt-1 block">Private secret for backend transaction signature validation.</span>
-            </div>
-          </div>
-
+      {/* Delivery Charges */}
+      {tab === 'delivery' && (
+        <form
+          onSubmit={handleSaveDelivery}
+          className="bg-[#FFFFFF] border border-[#E6DFD3] rounded-md p-5 max-w-lg space-y-4"
+        >
           <div>
-            <label className="block font-semibold text-[#6B7280] mb-1">
-              Personalized Payment Portal Link (Fallback)
+            <label htmlFor="set-threshold" className="block text-xs font-medium text-[#5C554E] mb-1">
+              Free delivery above (₹)
             </label>
             <input
-              type="text"
-              placeholder="https://razorpay.me/@kavishbysanjaysuresh"
-              value={razorpayLinkInput}
-              onChange={(e) => setRazorpayLinkInput(e.target.value)}
-              className="w-full border border-[#E5E7EB] p-2.5 rounded-xl bg-[#FFFFFF] font-mono text-xs font-bold text-[#111111] focus:border-[#C5A15A] outline-hidden"
+              id="set-threshold"
+              type="number"
+              min={0}
+              value={freeThreshold}
+              onChange={(e) => setFreeThreshold(e.target.value)}
+              className="w-full px-3 py-2 text-sm border border-[#E6DFD3] rounded-md tabular-nums focus:outline-none focus:border-[#641E2B]"
             />
-            <span className="text-[10px] text-gray-500 mt-1 block">Direct UPI link opened when patrons prefer paying via external Razorpay handle.</span>
           </div>
 
-          <div className="flex items-center gap-3 pt-2">
+          <div>
+            <label htmlFor="set-flat" className="block text-xs font-medium text-[#5C554E] mb-1">
+              Delivery charge below threshold (₹)
+            </label>
+            <input
+              id="set-flat"
+              type="number"
+              min={0}
+              value={flatRate}
+              onChange={(e) => setFlatRate(e.target.value)}
+              className="w-full px-3 py-2 text-sm border border-[#E6DFD3] rounded-md tabular-nums focus:outline-none focus:border-[#641E2B]"
+            />
+          </div>
+
+          <div className="flex items-center gap-3">
             <button
               type="submit"
-              className="bg-[#111111] text-[#FFFFFF] px-5 py-2.5 rounded-xl font-bold uppercase text-xs border border-[#C5A15A] hover:bg-[#C5A15A] hover:text-[#111111] transition-all shadow-xs cursor-pointer"
+              className="px-4 py-2 text-sm font-semibold bg-[#641E2B] hover:bg-[#4A141E] text-[#FFFFFF] rounded-md cursor-pointer"
             >
-              Save Razorpay Gateway Credentials
+              Save delivery charges
             </button>
-            {saveSuccess && (
-              <span className="text-xs font-semibold text-emerald-700 flex items-center gap-1.5 animate-fadeIn">
-                <CheckCircle2 className="w-4 h-4" /> Razorpay credentials updated!
+            {deliverySaved && (
+              <span className="inline-flex items-center gap-1 text-xs text-[#23533A]">
+                <Check className="w-3.5 h-3.5" /> Saved
               </span>
             )}
           </div>
         </form>
-      </div>
+      )}
 
-      {/* Admin Profile & Security Credentials Card */}
-      <div className="bg-white p-6 rounded-2xl shadow-md space-y-4 border-2 border-[#C5A15A]/30">
-        <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-[#111111]" />
-            <h3 className="font-serif font-bold text-lg text-[#111111]">👑 Admin Profile &amp; Login Credentials</h3>
-          </div>
-          <span className="text-[10px] font-bold text-[#C5A15A] uppercase bg-[#111111] px-2.5 py-1 rounded-full font-mono">
-            Super Admin Account
-          </span>
-        </div>
-
-        <p className="text-xs text-[#6B7280]">
-          Configure the Master Admin profile details (Full Name, Official Email, Primary Phone as Unique Identifier, and Security Password) used to authenticate at <code className="bg-[#FFFFFF] px-1 py-0.5 rounded text-[#111111] font-mono">/admin/login</code>.
-        </p>
-
-        <form onSubmit={handleSaveAdminProfile} className="space-y-4 text-xs">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {/* Coupons */}
+      {tab === 'coupons' && (
+        <div className="space-y-4">
+          <form
+            onSubmit={handleAddCoupon}
+            className="bg-[#FFFFFF] border border-[#E6DFD3] rounded-md p-4 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end"
+          >
             <div>
-              <label className="block font-semibold text-[#6B7280] mb-1 flex items-center gap-1">
-                <User className="w-3.5 h-3.5 text-[#C5A15A]" />
-                <span>Admin Full Name *</span>
-              </label>
+              <label className="block text-xs font-medium text-[#5C554E] mb-1">Code</label>
               <input
                 type="text"
                 required
-                value={adminName}
-                onChange={(e) => setAdminName(e.target.value)}
-                placeholder="e.g. Kavish Master Admin"
-                className="w-full border border-[#E5E7EB] p-2.5 rounded-xl bg-[#FFFFFF] font-bold text-[#111111]"
+                placeholder="e.g. ONAM10"
+                value={couponCode}
+                onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                className="w-full px-3 py-2 text-sm border border-[#E6DFD3] rounded-md"
               />
             </div>
-
             <div>
-              <label className="block font-semibold text-[#6B7280] mb-1 flex items-center gap-1">
-                <Mail className="w-3.5 h-3.5 text-[#C5A15A]" />
-                <span>Official Email Address *</span>
-              </label>
+              <label className="block text-xs font-medium text-[#5C554E] mb-1">Discount (%)</label>
               <input
-                type="email"
-                required
-                value={adminEmail}
-                onChange={(e) => setAdminEmail(e.target.value)}
-                placeholder="admin@kavishhandlooms.com"
-                className="w-full border border-[#E5E7EB] p-2.5 rounded-xl bg-[#FFFFFF] font-bold text-[#111111]"
+                type="number"
+                min={1}
+                max={90}
+                value={couponPercent}
+                onChange={(e) => setCouponPercent(e.target.value)}
+                className="w-full px-3 py-2 text-sm border border-[#E6DFD3] rounded-md tabular-nums"
               />
             </div>
-
             <div>
-              <label className="block font-semibold text-[#6B7280] mb-1 flex items-center gap-1">
-                <Phone className="w-3.5 h-3.5 text-[#C5A15A]" />
-                <span>Primary Mobile Phone (PK - Primary Key) *</span>
-              </label>
+              <label className="block text-xs font-medium text-[#5C554E] mb-1">Min order (₹)</label>
               <input
-                type="text"
-                required
-                value={adminPhone}
-                onChange={(e) => setAdminPhone(e.target.value)}
-                placeholder="+91 98470 12345"
-                className="w-full border border-[#E5E7EB] p-2.5 rounded-xl bg-[#FFFFFF] font-mono font-bold text-[#111111]"
+                type="number"
+                min={0}
+                value={couponMinOrder}
+                onChange={(e) => setCouponMinOrder(e.target.value)}
+                className="w-full px-3 py-2 text-sm border border-[#E6DFD3] rounded-md tabular-nums"
               />
-              <span className="text-[10px] text-gray-500 mt-1 block">Primary key identifier for administrative database records &amp; OTP recovery.</span>
             </div>
-
-            <div>
-              <label className="block font-semibold text-[#6B7280] mb-1 flex items-center gap-1">
-                <Lock className="w-3.5 h-3.5 text-[#C5A15A]" />
-                <span>Security Login Password *</span>
-              </label>
-              <input
-                type="password"
-                required
-                value={adminPassword}
-                onChange={(e) => setAdminPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full border border-[#E5E7EB] p-2.5 rounded-xl bg-[#FFFFFF] font-mono text-sm font-bold text-[#111111]"
-              />
-              <span className="text-[10px] text-gray-500 mt-1 block">Staff passcode used to unlock the internal console.</span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 pt-2">
             <button
               type="submit"
-              className="bg-[#111111] text-[#FFFFFF] px-5 py-3 rounded-xl font-bold uppercase text-xs border border-[#C5A15A] hover:bg-[#C5A15A] hover:text-[#111111] transition-all shadow-xs cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-semibold bg-[#641E2B] text-[#FFFFFF] rounded-md cursor-pointer"
             >
-              Save Admin Profile &amp; Credentials
+              <Plus className="w-4 h-4" /> Add coupon
             </button>
+          </form>
 
-            {adminSaveSuccess && (
-              <span className="text-xs font-semibold text-emerald-800 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200 flex items-center gap-1 animate-fadeIn">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" /> Admin profile &amp; login credentials updated!
-              </span>
-            )}
+          {offers.length === 0 ? (
+            <div className="bg-[#FFFFFF] border border-[#E6DFD3] rounded-md p-8 text-center text-sm text-[#5C554E]">
+              No active coupons yet.
+            </div>
+          ) : (
+            <div className="bg-[#FFFFFF] border border-[#E6DFD3] rounded-md overflow-x-auto">
+              <table className="w-full text-sm border-collapse">
+                <thead>
+                  <tr className="border-b border-[#E6DFD3] bg-[#FCFBF8] text-left text-xs font-semibold text-[#5C554E]">
+                    <th className="py-2.5 px-4">Code</th>
+                    <th className="py-2.5 px-4">Discount</th>
+                    <th className="py-2.5 px-4">Min order</th>
+                    <th className="py-2.5 px-4 text-right">Remove</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E6DFD3]">
+                  {offers.map((c) => (
+                    <tr key={c.id}>
+                      <td className="py-2.5 px-4 font-semibold text-[#292522]">{c.code}</td>
+                      <td className="py-2.5 px-4 tabular-nums">
+                        {c.discountType === 'fixed' ? formatRupees(c.discountValue) : `${c.discountValue}% off`}
+                      </td>
+                      <td className="py-2.5 px-4 tabular-nums text-[#5C554E]">
+                        {c.minOrderAmount ? formatRupees(c.minOrderAmount) : 'No minimum'}
+                      </td>
+                      <td className="py-2.5 px-4 text-right">
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteCoupon(c.id, c.code)}
+                          className="p-1.5 text-[#5C554E] hover:text-[#7F1D1D] rounded-md cursor-pointer"
+                          aria-label={`Delete coupon ${c.code}`}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Banners */}
+      {tab === 'banners' && <BannerManagement />}
+
+      {/* Staff Accounts */}
+      {tab === 'staff' && (
+        <div className="bg-[#FFFFFF] border border-[#E6DFD3] rounded-md p-5 max-w-2xl space-y-4 text-sm">
+          <h2 className="font-semibold text-[#292522]">Owner &amp; staff access</h2>
+          <p className="text-[#5C554E] leading-relaxed">
+            Staff accounts can pack orders, add tracking numbers, update stock and handle exchanges. Only the <strong>owner</strong> can see sales reports, process refunds, delete products or open Settings.
+          </p>
+          <div className="border border-[#E6DFD3] rounded-md p-3.5 bg-[#FCFBF8] space-y-1 text-xs">
+            <div className="font-semibold text-[#292522]">Owner account</div>
+            <div className="text-[#5C554E]">{adminProfile.email || 'admin@kavishhandlooms.com'}</div>
           </div>
-        </form>
-      </div>
-
-      {/* Store Identity & Business Settings */}
-      <div className="bg-white p-6 border border-[#E5E7EB] rounded-2xl shadow-xs space-y-4">
-        <h3 className="font-serif font-bold text-lg text-[#111111] border-b border-[#E5E7EB] pb-3">
-          Store Information &amp; Legal Entity
-        </h3>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-          <div>
-            <label className="block font-semibold text-[#6B7280] mb-1">Store Name</label>
-            <input
-              type="text"
-              value={storeNameInput}
-              onChange={(e) => setStoreNameInput(e.target.value)}
-              className="w-full border border-[#E5E7EB] p-2.5 rounded-xl bg-[#FFFFFF] font-bold"
-            />
-          </div>
-
-          <div>
-            <label className="block font-semibold text-[#6B7280] mb-1">Official GSTIN Number</label>
-            <input
-              type="text"
-              value={gstinInput}
-              onChange={(e) => setGstinInput(e.target.value)}
-              className="w-full border border-[#E5E7EB] p-2.5 rounded-xl bg-[#FFFFFF] font-mono"
-            />
-          </div>
-
-          <div>
-            <label className="block font-semibold text-[#6B7280] mb-1">Concierge Helpline</label>
-            <input
-              type="text"
-              value={contactPhoneInput}
-              onChange={(e) => setContactPhoneInput(e.target.value)}
-              className="w-full border border-[#E5E7EB] p-2.5 rounded-xl bg-[#FFFFFF]"
-            />
+          <div className="border border-[#E6DFD3] rounded-md p-3.5 text-xs text-[#5C554E] space-y-1.5">
+            <div className="font-semibold text-[#292522]">Adding staff accounts securely</div>
+            <p>
+              Set the <code className="bg-[#F8F5EF] px-1 rounded">ADMIN_STAFF_JSON</code> environment variable on your server (so passwords are never stored in browser code):
+            </p>
+            <pre className="bg-[#F8F5EF] border border-[#E6DFD3] rounded-md p-2.5 overflow-x-auto text-[11px] text-[#292522]">
+{`[{"email":"staff@kavishhandlooms.com","password":"choose-a-strong-password","name":"Packing Staff"}]`}
+            </pre>
           </div>
         </div>
-      </div>
+      )}
 
+      {/* Activity Log */}
+      {tab === 'activity' && (
+        <div className="bg-[#FFFFFF] border border-[#E6DFD3] rounded-md overflow-x-auto">
+          {auditLogs.length === 0 ? (
+            <p className="p-8 text-center text-sm text-[#5C554E]">No activity logged yet.</p>
+          ) : (
+            <table className="w-full text-sm border-collapse">
+              <thead>
+                <tr className="border-b border-[#E6DFD3] bg-[#FCFBF8] text-left text-xs font-semibold text-[#5C554E]">
+                  <th className="py-2.5 px-4">When</th>
+                  <th className="py-2.5 px-4">Who</th>
+                  <th className="py-2.5 px-4">Change</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E6DFD3]">
+                {auditLogs.slice(0, 50).map((log) => (
+                  <tr key={log.id}>
+                    <td className="py-2.5 px-4 text-xs text-[#5C554E] tabular-nums whitespace-nowrap">
+                      {formatIndianDateTime(log.timestamp)}
+                    </td>
+                    <td className="py-2.5 px-4 whitespace-nowrap">
+                      <span className="font-medium text-[#292522]">{log.adminName}</span>
+                    </td>
+                    <td className="py-2.5 px-4 text-[#292522]">
+                      {log.action}
+                      {log.newValue ? (
+                        <span className="text-xs text-[#5C554E] ml-1">({log.newValue})</span>
+                      ) : null}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      )}
     </div>
   );
 };

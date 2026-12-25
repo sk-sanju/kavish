@@ -7,26 +7,26 @@ import { AppShell } from '../components/layout/AppShell';
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#111111',
+  themeColor: '#641E2B',
 };
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://kavish.xenotrix.in'),
   title: {
-    default: 'Kavish — Authentic Kerala Handlooms, Kasavu Sarees & Luxury Ethnic Wear',
-    template: '%s | Kavish Kerala Handlooms',
+    default: 'Kavish Handlooms — Kuthampully Sarees, Set Mundus & Kerala Wear',
+    template: '%s | Kavish Handlooms',
   },
   description:
-    "Shop authentic Kuthampully handloom Kasavu sarees, men's double mundus, linen shirts, and kids festive wear. 500 years of royal Devanga weaving traditions with pan-India complimentary express delivery.",
+    "Shop handwoven Kuthampully sarees, set mundus, men's mundus, shirts and kids' wear from Kavish Handlooms, Thrissur. Pan-India delivery, 7-day size exchange and secure Razorpay checkout.",
   keywords: [
-    'Kavish handlooms',
+    'Kavish Handlooms',
     'Kuthampully Kasavu sarees',
+    'Kerala set mundu',
     'Kerala wedding sarees',
     'Onam sarees',
-    'authentic handlooms',
-    'authentic mundu',
-    'linen shirts Kerala',
-    'Chendamangalam handlooms',
+    'handwoven mundu',
+    'Kerala shirts',
+    'kids Kerala ethnic wear',
   ],
   authors: [{ name: 'Kavish Handlooms Pvt. Ltd.' }],
   creator: 'Kavish Handlooms',
@@ -38,24 +38,24 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'en_IN',
     url: 'https://kavish.xenotrix.in',
-    title: 'Kavish — Authentic Kerala Handlooms & Luxury Kasavu Weaves',
+    title: 'Kavish Handlooms — Kuthampully Sarees, Mundus & Kerala Wear',
     description:
-      '500 years of royal Devanga weaving traditions crafted in Kuthampully, Thrissur. Luxury Kasavu sarees, bridal edits, and pure linen shirts.',
-    siteName: 'Kavish Kerala Handlooms',
+      'Handwoven Kuthampully sarees, set mundus, shirts and kids’ wear delivered across India.',
+    siteName: 'Kavish Handlooms',
     images: [
       {
         url: '/assets/banners/hero_kavish.jpg',
         width: 1200,
         height: 630,
-        alt: 'Kavish Authentic Kerala Handlooms',
+        alt: 'Kavish Handlooms Kuthampully Sarees and Mundus',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Kavish — Authentic Kerala Handlooms',
+    title: 'Kavish Handlooms',
     description:
-      'Authentic Kuthampully handloom Kasavu sarees, double mundus, and luxury linen shirts.',
+      'Handwoven Kuthampully sarees, set mundus, shirts and kids’ wear delivered across India.',
     images: ['/assets/banners/hero_kavish.jpg'],
   },
   icons: {
@@ -72,11 +72,11 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        {/* Google Fonts preconnects */}
+        {/* Google Fonts preconnects — max 2 fonts */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap"
           rel="stylesheet"
         />
 
@@ -91,9 +91,9 @@ export default function RootLayout({
               legalName: 'Kavish Handlooms Pvt. Ltd.',
               url: 'https://kavish.xenotrix.in',
               logo: 'https://kavish.xenotrix.in/assets/logo.png',
-              description: 'Authentic Kuthampully Kasavu Sarees, Men’s Mundu & Luxury Kerala Handlooms',
+              description: 'Handwoven Kuthampully sarees, set mundus, shirts and kids wear from Kerala.',
               telephone: '+919539251789',
-              email: 'kavishhandlooms@gmail.com',
+              email: 'kavishlooms@gmail.com',
               address: {
                 '@type': 'PostalAddress',
                 streetAddress: 'Kuthampully Handloom Village, Near Thiruvilwamala',
@@ -109,7 +109,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="bg-white text-[#111111] antialiased selection:bg-[#111111] selection:text-white" suppressHydrationWarning>
+      <body className="bg-[#F8F5EF] text-[#292522] antialiased selection:bg-[#641E2B] selection:text-[#F8F5EF]" suppressHydrationWarning>
         {/* Razorpay Checkout SDK */}
         <Script
           src="https://checkout.razorpay.com/v1/checkout.js"

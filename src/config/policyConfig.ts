@@ -8,7 +8,7 @@
 export const POLICY_CONFIG = {
   // Brand & Company Identity
   BRAND_NAME: 'KAVISH',
-  COMPANY_LEGAL_NAME: 'Kavish Handlooms Pvt. Ltd.',
+  COMPANY_LEGAL_NAME: 'Kavish Handlooms',
   TAGLINE: 'Authentic Kerala Handlooms & Luxury Kuthampully Kasavu Weaves',
   WEAVE_AUTHENTICITY_DECLARATION: 'Authentic Kuthampully Master Handloom Weave',
   
@@ -28,14 +28,15 @@ export const POLICY_CONFIG = {
   SUPPORT_PHONE: '+91 9539251789',
   SUPPORT_PHONE_ALT: '+91 9539251789',
   WHATSAPP_NUMBER: '919539251789',
-  WORKING_HOURS: 'Monday – Saturday: 9:30 AM – 7:00 PM IST (Sunday by Appointment)',
+  WORKING_HOURS: 'Monday – Saturday: 9:30 AM – 7:00 PM IST',
 
   // Shipping & Logistics Parameters
+  // TODO: Confirm whether free delivery is only above ₹2,000 or also on every first order.
   PROCESSING_TIME: '24–48 hours',
   STANDARD_DELIVERY_TIME: '4–10 days (Inside India)',
   EXPRESS_COURIER_PARTNERS: ['Standard Express Delivery', 'Express Handloom Delivery'],
-  SHIPPING_CHARGE: 150, // Flat ₹150 for orders inside India
-  FREE_SHIPPING_THRESHOLD: 0, // Flat standard delivery across India
+  SHIPPING_CHARGE: 150, // Flat ₹150 for orders below threshold inside India
+  FREE_SHIPPING_THRESHOLD: 2000, // Free delivery across India on orders of ₹2,000 and above
   INTERNATIONAL_SHIPPING_AVAILABLE: false,
 
   // Return, Refund & Exchange Parameters
@@ -54,10 +55,7 @@ export const POLICY_CONFIG = {
     'Net Banking (50+ Leading Indian Banks)',
     'Direct UPI Transfer (sanjayskpy1@oksbi)'
   ],
-  COD_ENABLED: true, // Optional Cash on Delivery for customer convenience
-  UPI_ID: 'sanjayskpy1@oksbi',
-  UPI_NAME: 'Kavish Handlooms',
-  PAYMENT_GATEWAY_PROVIDER: 'Razorpay (256-bit SSL Encrypted & PCI-DSS Compliant)',
+  PAYMENT_GATEWAY_PROVIDER: 'Razorpay',
   RAZORPAY_PORTAL_LINK: 'https://razorpay.me/@kavishbysanjaysuresh',
 
   // Taxation

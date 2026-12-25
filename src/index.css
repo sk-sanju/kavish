@@ -2,24 +2,24 @@
 
 @layer base {
   :root {
-    /* Kavish 2.0 Royal Noir & Kasavu Gold Palette */
-    --kavish-primary: #111111;        /* Pure Luxury Obsidian Black */
-    --kavish-primary-dark: #000000;   /* Pitch Black */
-    --kavish-primary-light: #262626;  /* Soft Black */
-    
-    --kavish-secondary: #C5A15A;      /* Antique Kasavu Gold */
-    --kavish-secondary-light: #D8BA7A;/* Shimmering Kasavu Zari */
-    --kavish-secondary-dark: #A5843D; /* Aged Temple Gold */
-    
-    --kavish-bg: #FFFFFF;             /* Crisp Pure White */
-    --kavish-bg-light: #FAFAFA;       /* Soft Studio Off-White */
-    --kavish-surface: #FFFFFF;        /* Pure White Card */
-    
-    --kavish-text: #111111;           /* Crisp Obsidian Black Text */
-    --kavish-text-muted: #6B7280;     /* Refined Editorial Grey */
-    --kavish-border: #E5E7EB;         /* Subtle Clean Border */
+    /* Kavish Handlooms — Cream, Deep Maroon & Sparing Antique Gold */
+    --kavish-primary: #641E2B;        /* Deep Royal Kasavu Maroon */
+    --kavish-primary-dark: #4A141E;   /* Darker Maroon for hover/active */
+    --kavish-primary-light: #7D2838;  /* Softer Maroon */
 
-    /* Backward compatibility mappings for existing components */
+    --kavish-secondary: #B99A61;      /* Antique Gold (used sparingly) */
+    --kavish-secondary-light: #CEB481;
+    --kavish-secondary-dark: #9A7D47;
+
+    --kavish-bg: #F8F5EF;             /* Warm Cream Background */
+    --kavish-bg-light: #FCFBF8;       /* Soft Cream Highlight */
+    --kavish-surface: #FFFFFF;        /* Clean White Card Surface */
+
+    --kavish-text: #292522;           /* Deep Warm Charcoal (WCAG AA+) */
+    --kavish-text-muted: #5C554E;     /* Muted Warm Charcoal (WCAG AA+) */
+    --kavish-border: #E6DFD3;         /* Soft Warm Border */
+
+    /* Backward compatibility aliases */
     --deep-emerald: var(--kavish-primary);
     --deep-emerald-dark: var(--kavish-primary-dark);
     --deep-emerald-light: var(--kavish-primary-light);
@@ -33,7 +33,7 @@
     --kasavu-gold: var(--kavish-secondary);
     --kasavu-gold-light: var(--kavish-secondary-light);
     --charcoal: var(--kavish-text);
-    --charcoal-light: #374151;
+    --charcoal-light: #3E3833;
     --charcoal-muted: var(--kavish-text-muted);
     --warm-beige: var(--kavish-border);
     --warm-sand: var(--kavish-border);
@@ -45,7 +45,7 @@
   }
 
   body {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: 'Source Sans 3', Georgia, system-ui, -apple-system, sans-serif;
     background-color: var(--kavish-bg);
     color: var(--kavish-text);
     overflow-x: hidden;
@@ -54,223 +54,115 @@
   }
 
   h1, h2, h3, h4, .font-serif-luxury {
-    font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+    font-family: 'Playfair Display', Georgia, serif;
     letter-spacing: -0.015em;
   }
 }
 
-/* Custom Luxury Utility Styling */
+/* Maximum two fonts across the storefront */
 .font-display {
   font-family: 'Playfair Display', Georgia, serif;
 }
 
 .font-serif {
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Playfair Display', Georgia, serif;
 }
 
 .font-sans {
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-family: 'Source Sans 3', system-ui, -apple-system, sans-serif;
 }
 
-/* Kavish 2.0 Color Classes */
-.bg-kavish-maroon {
-  background-color: #111111;
-}
+/* Brand utility classes */
+.bg-kavish-maroon { background-color: #641E2B; }
+.bg-kavish-maroon-dark { background-color: #4A141E; }
+.bg-kavish-gold { background-color: #B99A61; }
+.text-kavish-maroon { color: #641E2B; }
+.text-kavish-gold { color: #B99A61; }
+.border-kavish-gold { border-color: #B99A61; }
+.border-kavish-maroon { border-color: #641E2B; }
+.bg-kavish-ivory { background-color: #F8F5EF; }
+.text-kavish-charcoal { color: #292522; }
 
-.bg-kavish-maroon-dark {
-  background-color: #000000;
-}
+/* Backward-compatible utilities mapped to Maroon / Cream / Gold */
+.bg-deep-emerald { background-color: #641E2B; }
+.bg-deep-emerald-dark { background-color: #4A141E; }
+.text-deep-emerald { color: #641E2B; }
+.border-deep-emerald { border-color: #641E2B; }
+.bg-royal-ivory { background-color: #F8F5EF; }
+.text-royal-ivory { color: #F8F5EF; }
+.border-royal-ivory { border-color: #E6DFD3; }
+.bg-antique-gold { background-color: #B99A61; }
+.text-antique-gold { color: #B99A61; }
+.border-antique-gold { border-color: #B99A61; }
+.bg-charcoal { background-color: #292522; }
+.text-charcoal { color: #292522; }
+.border-charcoal { border-color: #292522; }
+.bg-warm-beige { background-color: #E6DFD3; }
+.text-warm-beige { color: #E6DFD3; }
+.border-warm-beige { border-color: #E6DFD3; }
+.bg-kerala-green { background-color: #641E2B; }
+.bg-kerala-dark { background-color: #4A141E; }
+.text-kerala-green { color: #641E2B; }
+.border-kerala-green { border-color: #641E2B; }
+.bg-kasavu-gold { background-color: #B99A61; }
+.text-kasavu-gold { color: #B99A61; }
+.border-kasavu-gold { border-color: #B99A61; }
+.bg-warm-sand { background-color: #E6DFD3; }
+.bg-ivory { background-color: #F8F5EF; }
+.text-muted-brown { color: #5C554E; }
 
-.bg-kavish-gold {
-  background-color: #C5A15A;
-}
-
-.text-kavish-maroon {
-  color: #111111;
-}
-
-.text-kavish-gold {
-  color: #C5A15A;
-}
-
-.border-kavish-gold {
-  border-color: #C5A15A;
-}
-
-.border-kavish-maroon {
-  border-color: #111111;
-}
-
-.bg-kavish-ivory {
-  background-color: #FFFFFF;
-}
-
-.text-kavish-charcoal {
-  color: #111111;
-}
-
-/* Backward-compatible utilities mapped to Obsidian Black & Antique Gold */
-.bg-deep-emerald {
-  background-color: #111111;
-}
-
-.bg-deep-emerald-dark {
-  background-color: #000000;
-}
-
-.text-deep-emerald {
-  color: #111111;
-}
-
-.border-deep-emerald {
-  border-color: #111111;
-}
-
-.bg-royal-ivory {
-  background-color: #FFFFFF;
-}
-
-.text-royal-ivory {
-  color: #FFFFFF;
-}
-
-.border-royal-ivory {
-  border-color: #E5E7EB;
-}
-
-.bg-antique-gold {
-  background-color: #C5A15A;
-}
-
-.text-antique-gold {
-  color: #C5A15A;
-}
-
-.border-antique-gold {
-  border-color: #C5A15A;
-}
-
-.bg-charcoal {
-  background-color: #1A1A1A;
-}
-
-.text-charcoal {
-  color: #1A1A1A;
-}
-
-.border-charcoal {
-  border-color: #1A1A1A;
-}
-
-.bg-warm-beige {
-  background-color: #E5E7EB;
-}
-
-.text-warm-beige {
-  color: #E5E7EB;
-}
-
-.border-warm-beige {
-  border-color: #E5E7EB;
-}
-
-.bg-kerala-green {
-  background-color: #111111;
-}
-
-.bg-kerala-dark {
-  background-color: #000000;
-}
-
-.text-kerala-green {
-  color: #111111;
-}
-
-.border-kerala-green {
-  border-color: #111111;
-}
-
-.bg-kasavu-gold {
-  background-color: #C5A15A;
-}
-
-.text-kasavu-gold {
-  color: #C5A15A;
-}
-
-.border-kasavu-gold {
-  border-color: #C5A15A;
-}
-
-.bg-warm-sand {
-  background-color: #E5E7EB;
-}
-
-.bg-ivory {
-  background-color: #FFFFFF;
-}
-
-.text-muted-brown {
-  color: #6B7280;
-}
-
-/* Smooth Card Hover Elevation & Rounded Styling */
+/* Subtle card hover */
 .luxury-card {
-  border-radius: 1.25rem;
+  border-radius: 0.75rem;
   background-color: #FFFFFF;
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
 .luxury-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 20px 30px -10px rgba(0, 0, 0, 0.12), 0 0 15px rgba(197, 161, 90, 0.2);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px -10px rgba(41, 37, 34, 0.12);
 }
 
-/* Gold Gradient Accents */
-.gold-gradient-text {
-  background: linear-gradient(135deg, #C5A15A 0%, #D8BA7A 50%, #A5843D 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.gold-gradient-bg {
-  background: linear-gradient(135deg, #C5A15A 0%, #D8BA7A 50%, #A5843D 100%);
-}
-
-.kasavu-border-bottom {
-  border-bottom: 2px solid transparent;
-  border-image: linear-gradient(to right, transparent, #C5A15A, #D8BA7A, #C5A15A, transparent) 1;
-}
-
-/* Luxury Glassmorphism & Hover Animations */
+/* Header blur */
 .glass-header {
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(248, 245, 239, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .glass-card {
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(197, 161, 90, 0.25);
-  border-radius: 1.25rem;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid #E6DFD3;
+  border-radius: 0.75rem;
 }
 
 .editorial-img-wrapper {
   overflow: hidden;
-  border-radius: 1.25rem;
+  border-radius: 0.75rem;
   position: relative;
 }
 
 .editorial-img-wrapper img {
-  transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+  transition: transform 0.45s ease;
 }
 
 .editorial-img-wrapper:hover img {
-  transform: scale(1.06);
+  transform: scale(1.03);
 }
 
-/* Custom Scrollbar */
+/* Scrollbar */
+html {
+  background-color: var(--kavish-bg);
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -286,12 +178,12 @@
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 30, 43, 0.5);
+  background: rgba(100, 30, 43, 0.55);
 }
 
-/* Keyframes for smooth entry animations */
+/* Subtle animations */
 @keyframes fadeInSmooth {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
@@ -306,13 +198,20 @@
 }
 
 .animate-fadeIn {
-  animation: fadeInSmooth 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeInSmooth 0.3s ease-out forwards;
 }
 
 .animate-slideLeft {
-  animation: slideLeftSmooth 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: slideLeftSmooth 0.28s ease-out forwards;
 }
 
 .animate-slideUp {
-  animation: slideUpSmooth 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: slideUpSmooth 0.28s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .animate-fadeIn, .animate-slideLeft, .animate-slideUp {
+    animation: none;
+  }
 }

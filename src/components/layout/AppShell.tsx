@@ -2,7 +2,6 @@
 
 import React from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { AnnouncementBar } from './AnnouncementBar';
 import { Header } from './Header';
 import { Footer } from './Footer';
 import { MobileNavigation } from './MobileNavigation';
@@ -51,8 +50,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-[#FFFFFF] font-sans antialiased text-[#171717]">
-      {!isAdminRoute && <AnnouncementBar />}
+    <div className="min-h-screen flex flex-col justify-between bg-[#F8F5EF] font-sans antialiased text-[#292522]">
       {!isAdminRoute && <Header />}
 
       <main className="flex-1">{children}</main>

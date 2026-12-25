@@ -33,7 +33,7 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export const SHIPPING_STORAGE_KEY = 'kavish_shipping_config_v1';
 export const DEFAULT_SHIPPING_CONFIG: ShippingConfig = {
-  freeShippingThreshold: 0,
+  freeShippingThreshold: 2000,
   standardFlatRate: 150
 };
 

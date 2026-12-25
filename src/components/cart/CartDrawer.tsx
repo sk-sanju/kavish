@@ -47,40 +47,41 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onProceedToCheckout }) =
       <div className="bg-[#FFFFFF] w-full sm:max-w-md h-full flex flex-col justify-between shadow-2xl animate-slideLeft">
         
         {/* Drawer Header */}
-        <div className="p-5 border-b border-[#E5E7EB] bg-white flex items-center justify-between">
+        <div className="p-5 border-b border-[#E6DFD3] bg-[#F8F5EF] flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <ShoppingBag className="w-5 h-5 text-[#111111]" />
-            <h3 className="font-serif font-bold text-xl text-[#111111]">Your Shopping Bag</h3>
-            <span className="text-xs bg-[#C5A15A]/20 text-[#111111] font-bold px-2.5 py-0.5 rounded-full">
+            <ShoppingBag className="w-5 h-5 text-[#641E2B]" />
+            <h3 className="font-serif font-bold text-xl text-[#292522]">Your Bag</h3>
+            <span className="text-xs bg-[#641E2B]/10 text-[#641E2B] font-bold px-2.5 py-0.5 rounded-full">
               {cart.reduce((a, b) => a + b.quantity, 0)} items
             </span>
           </div>
 
           <button
             onClick={() => setIsCartOpen(false)}
-            className="p-1 text-[#1A1A1A] hover:text-[#111111] transition-colors w-8 h-8 rounded-full hover:bg-[#FFFFFF] flex items-center justify-center cursor-pointer"
+            className="p-1 text-[#292522] hover:text-[#641E2B] transition-colors w-8 h-8 rounded-full hover:bg-[#E6DFD3]/50 flex items-center justify-center cursor-pointer"
+            aria-label="Close bag"
           >
-            <X className="w-6 h-6" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Free Shipping Progress Indicator */}
-        <div className="bg-[#000000] text-[#FFFFFF] px-5 py-3">
-          <div className="flex justify-between text-[11px] font-medium mb-1.5">
+        <div className="bg-[#641E2B] text-[#FFFFFF] px-5 py-3">
+          <div className="flex justify-between text-xs font-medium mb-1.5">
             {amountNeededForFreeShipping > 0 ? (
-              <span className="flex items-center gap-1">
-                <Truck className="w-3.5 h-3.5 text-[#C5A15A]" /> Add <span className="text-[#C5A15A] font-bold">{formatPrice(amountNeededForFreeShipping)}</span> more for Free Shipping
+              <span className="flex items-center gap-1.5">
+                <Truck className="w-3.5 h-3.5 text-[#CEB481]" /> Add <span className="font-bold">{formatPrice(amountNeededForFreeShipping)}</span> more for free delivery
               </span>
             ) : (
-              <span className="text-[#C5A15A] font-bold flex items-center gap-1">
-                <Sparkles className="w-3.5 h-3.5" /> You've unlocked Complimentary Express Shipping!
+              <span className="text-[#FFFFFF] font-semibold flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-[#CEB481]" /> Free delivery unlocked!
               </span>
             )}
-            <span className="text-[#C5A15A] font-bold">{Math.round(freeShippingProgress)}%</span>
+            <span className="text-[#CEB481] font-bold">{Math.round(freeShippingProgress)}%</span>
           </div>
-          <div className="w-full bg-[#111111] h-2 rounded-full overflow-hidden">
+          <div className="w-full bg-[#4A141E] h-2 rounded-full overflow-hidden">
             <div
-              className="bg-gradient-to-r from-[#C5A15A] to-[#D1B784] h-full transition-all duration-500 rounded-full"
+              className="bg-[#B99A61] h-full transition-all duration-300 rounded-full"
               style={{ width: `${freeShippingProgress}%` }}
             />
           </div>

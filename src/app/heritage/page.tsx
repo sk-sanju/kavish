@@ -1,9 +1,9 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { Heritage } from '../../views/Heritage';
+import { AboutPage } from '../../views/AboutPage';
 
-export default function HeritageRoute() {
+export default function HeritageMergedPage() {
   const router = useRouter();
 
   const handleNavigate = (view: string, category?: string, collection?: string) => {
@@ -13,5 +13,5 @@ export default function HeritageRoute() {
     else router.push(`/${view}`);
   };
 
-  return <Heritage onNavigate={handleNavigate} />;
+  return <AboutPage onNavigate={handleNavigate} />;
 }

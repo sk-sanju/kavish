@@ -1,243 +1,179 @@
 'use client';
 
-import React, { useState } from 'react';
-import { createPortal } from 'react-dom';
-import { Search, Plus, X } from 'lucide-react';
+import React, { useMemo, useState, useEffect } from 'react';
+import { Search, X, MessageCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { useAdmin } from '../../context/AdminContext';
-import { useCurrency } from '../../context/CurrencyContext';
-import { safeStorage } from '../../utils/storage';
-import type { UserProfile, Order } from '../../types';
+import { formatRupees, formatIndianDate } from '../../utils/adminFormat';
+import type { Order } from '../../types';
 
-const CRM_STORAGE_KEY = 'kavish_crm_customers_v1';
+interface CustomerManagementProps {
+  isOwnerRole?: boolean;
+}
 
-export const CustomerManagement: React.FC = () => {
+interface CustomerRow {
+  key: string;
+  name: string;
+  phone: string;
+  city: string;
+  state: string;
+  orders: Order[];
+  totalSpent: number;
+  lastOrderDate: string;
+}
+
+const NOTES_STORAGE_KEY = 'kavish_customer_notes_v1';
+
+export const CustomerManagement: React.FC<CustomerManagementProps> = ({
+  isOwnerRole = true,
+}) => {
   const { adminOrders, user } = useAuth();
-  const { addAuditLog } = useAdmin();
-  const { formatPrice } = useCurrency();
-
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedCustomer, setSelectedCustomer] = useState<UserProfile | null>(null);
-  const [internalNotesInput, setInternalNotesInput] = useState('');
-  const [showAddCustomerModal, setShowAddCustomerModal] = useState(false);
-  const [newCustName, setNewCustName] = useState('');
-  const [newCustEmail, setNewCustEmail] = useState('');
-  const [newCustPhone, setNewCustPhone] = useState('');
+  const [selected, setSelected] = useState<CustomerRow | null>(null);
+  const [notesMap, setNotesMap] = useState<Record<string, string>>({});
+  const [noteDraft, setNoteDraft] = useState('');
+  const [savedMsg, setSavedMsg] = useState(false);
 
-  const [customPatrons, setCustomPatrons] = useState<UserProfile[]>(() => {
+  useEffect(() => {
     try {
-      const stored = safeStorage.getItem(CRM_STORAGE_KEY);
-      return stored ? JSON.parse(stored) : [];
+      const raw = localStorage.getItem(NOTES_STORAGE_KEY);
+      if (raw) setNotesMap(JSON.parse(raw));
     } catch {
-      return [];
+      // ignore storage read error
     }
-  });
+  }, []);
 
-  // Dynamically aggregate patrons from orders + registered profile + custom CRM additions
-  const customersList: UserProfile[] = React.useMemo(() => {
-    const patronMap = new Map<string, UserProfile>();
+  const orders = adminOrders.length > 0 ? adminOrders : user.orders;
 
-    // 1. Add current registered user if available
-    if (user && user.name && user.name !== 'Valued Customer') {
-      patronMap.set(user.email.toLowerCase(), {
-        ...user,
-        status: user.status || 'Active',
-        totalSpent: (user.orders || []).reduce((acc, o) => (o.status !== 'Cancelled' ? acc + (o.total || 0) : acc), 0),
-        createdAt: 'Current Member',
-        internalNotes: user.internalNotes || 'Registered online customer'
-      });
-    }
+  const customers = useMemo<CustomerRow[]>(() => {
+    const map = new Map<string, CustomerRow>();
+    orders.forEach((order) => {
+      const phone = (order.shippingAddress?.phone || '').replace(/\D/g, '');
+      const name = (order.shippingAddress?.name || 'Customer').trim();
+      const key = phone || name.toLowerCase();
 
-    // 2. Aggregate patrons from orders (adminOrders or user.orders)
-    const sourceOrders: Order[] = adminOrders.length > 0 ? adminOrders : user.orders || [];
-    sourceOrders.forEach(o => {
-      const key = (o.shippingAddress.phone || o.shippingAddress.name || o.id).toLowerCase();
-      const existing = patronMap.get(key);
-      const orderTotal = o.status !== 'Cancelled' && o.status !== 'Refunded' ? (o.total || 0) : 0;
-
+      const existing = map.get(key);
       if (existing) {
-        existing.totalSpent = (existing.totalSpent || 0) + orderTotal;
-        if (!existing.orders.some(ex => ex.id === o.id)) {
-          existing.orders.push(o);
+        existing.orders.push(order);
+        if (order.status !== 'Cancelled') {
+          existing.totalSpent += Number(order.total) || 0;
+        }
+        if (new Date(order.date) > new Date(existing.lastOrderDate)) {
+          existing.lastOrderDate = order.date;
         }
       } else {
-        patronMap.set(key, {
-          id: `crm-${o.id}`,
-          name: o.shippingAddress.name || 'Valued Patron',
-          email: `${o.shippingAddress.name.toLowerCase().replace(/\s+/g, '.')}@patron.kavish`,
-          phone: o.shippingAddress.phone || 'N/A',
-          status: 'Active',
-          totalSpent: orderTotal,
-          createdAt: o.date,
-          internalNotes: `Customer from Order #${o.id}`,
-          addresses: [o.shippingAddress],
-          orders: [o]
+        map.set(key, {
+          key,
+          name,
+          phone: order.shippingAddress?.phone || '',
+          city: order.shippingAddress?.city || '',
+          state: order.shippingAddress?.state || '',
+          orders: [order],
+          totalSpent: order.status !== 'Cancelled' ? Number(order.total) || 0 : 0,
+          lastOrderDate: order.date,
         });
       }
     });
 
-    // 3. Merge manually added CRM patrons
-    customPatrons.forEach(cp => {
-      patronMap.set(cp.id || cp.email.toLowerCase(), cp);
-    });
+    return Array.from(map.values()).sort((a, b) => b.orders.length - a.orders.length);
+  }, [orders]);
 
-    return Array.from(patronMap.values());
-  }, [adminOrders, user, customPatrons]);
+  const filtered = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    const digitsQ = searchTerm.replace(/\D/g, '');
+    if (!q) return customers;
+    return customers.filter(
+      (c) =>
+        c.name.toLowerCase().includes(q) ||
+        c.city.toLowerCase().includes(q) ||
+        (digitsQ.length >= 3 && c.phone.replace(/\D/g, '').includes(digitsQ))
+    );
+  }, [customers, searchTerm]);
 
-  const filteredCustomers = customersList.filter(c =>
-    c.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    c.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    c.phone.includes(searchTerm)
-  );
-
-  const handleToggleCustomerStatus = (id: string) => {
-    const updated = customPatrons.map(c => {
-      if (c.id === id) {
-        const newStatus: 'Active' | 'Disabled' = c.status === 'Active' ? 'Disabled' : 'Active';
-        addAuditLog({
-          adminName: 'Sanjay Suresh (Super Admin)',
-          adminRole: 'Super Admin',
-          action: `Changed Customer status to ${newStatus} for ${c.name}`,
-          entity: 'CustomerCRM',
-          entityId: c.id,
-          newValue: newStatus
-        });
-        return { ...c, status: newStatus };
-      }
-      return c;
-    });
-    setCustomPatrons(updated);
-    safeStorage.setItem(CRM_STORAGE_KEY, JSON.stringify(updated));
+  const openCustomer = (row: CustomerRow) => {
+    setSelected(row);
+    setNoteDraft(notesMap[row.key] || '');
+    setSavedMsg(false);
   };
 
-  const handleAddCustomer = (e: React.FormEvent) => {
-    e.preventDefault();
-    const newCust: UserProfile = {
-      id: `cust-${Date.now()}`,
-      name: newCustName.trim(),
-      email: newCustEmail.trim().toLowerCase(),
-      phone: newCustPhone.trim(),
-      status: 'Active',
-      totalSpent: 0,
-      createdAt: new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
-      internalNotes: 'Added via Admin CRM',
-      addresses: [],
-      orders: []
-    };
-
-    const updated = [newCust, ...customPatrons];
-    setCustomPatrons(updated);
-    safeStorage.setItem(CRM_STORAGE_KEY, JSON.stringify(updated));
-
-    addAuditLog({
-      adminName: 'Sanjay Suresh (Super Admin)',
-      adminRole: 'Super Admin',
-      action: `Created Customer Profile: ${newCust.name}`,
-      entity: 'CustomerCRM',
-      entityId: newCust.id || ''
-    });
-
-    setShowAddCustomerModal(false);
-    setNewCustName('');
-    setNewCustEmail('');
-    setNewCustPhone('');
-  };
-
-  const handleSaveNotes = () => {
-    if (!selectedCustomer) return;
-    const updated = customPatrons.map(c => c.id === selectedCustomer.id ? { ...c, internalNotes: internalNotesInput } : c);
-    setCustomPatrons(updated);
-    safeStorage.setItem(CRM_STORAGE_KEY, JSON.stringify(updated));
+  const saveNote = () => {
+    if (!selected) return;
+    const next = { ...notesMap, [selected.key]: noteDraft.trim() };
+    setNotesMap(next);
+    try {
+      localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // ignore storage write error
+    }
+    setSavedMsg(true);
+    setTimeout(() => setSavedMsg(false), 2000);
   };
 
   return (
-    <div className="space-y-6 animate-fadeIn">
-      
-      {/* Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E5E7EB] pb-5">
+    <div className="space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
-          <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#C5A15A] block">
-            Customer Relationship Management
-          </span>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#111111] mt-0.5">
-            Patron Accounts CRM ({customersList.length})
-          </h1>
+          <h1 className="text-xl font-semibold text-[#292522]">Customers</h1>
+          <p className="text-sm text-[#5C554E] tabular-nums">
+            {customers.length} {customers.length === 1 ? 'customer' : 'customers'} from orders
+          </p>
         </div>
 
-        <button
-          onClick={() => setShowAddCustomerModal(true)}
-          className="bg-[#111111] text-[#FFFFFF] px-5 py-3 text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-[#C5A15A] hover:text-[#111111] transition-all flex items-center gap-2 border border-[#C5A15A] shadow-sm self-start sm:self-auto"
-        >
-          <Plus className="w-4 h-4 text-[#C5A15A]" />
-          <span>Add New Customer</span>
-        </button>
-      </div>
-
-      {/* Search Toolbar */}
-      <div className="bg-white p-4 border border-[#E5E7EB] rounded-2xl shadow-xs text-xs">
-        <div className="relative">
-          <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-3" />
+        <div className="relative w-full sm:w-72">
+          <Search className="w-4 h-4 text-[#5C554E] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
-            type="text"
-            placeholder="Search by customer name, email address, or phone number..."
+            type="search"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full border border-[#E5E7EB] pl-10 pr-4 py-2 rounded-xl bg-[#FFFFFF]"
+            placeholder="Search name, phone or city"
+            aria-label="Search customers"
+            className="w-full pl-9 pr-3 py-2 text-sm bg-[#FFFFFF] border border-[#E6DFD3] rounded-md focus:outline-none focus:border-[#641E2B]"
           />
         </div>
       </div>
 
-      {/* Customer CRM Table */}
-      <div className="bg-white border border-[#E5E7EB] rounded-2xl shadow-xs overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
+      {filtered.length === 0 ? (
+        <div className="bg-[#FFFFFF] border border-[#E6DFD3] rounded-md p-10 text-center text-sm text-[#5C554E]">
+          {searchTerm.trim() ? 'No customers match your search.' : 'Customers will appear here after the first order.'}
+        </div>
+      ) : (
+        <div className="bg-[#FFFFFF] border border-[#E6DFD3] rounded-md overflow-x-auto">
+          <table className="w-full text-sm border-collapse">
             <thead>
-              <tr className="bg-[#111111] text-[#FFFFFF] font-serif uppercase tracking-wider text-[10px]">
-                <th className="p-3.5">Patron Name</th>
-                <th className="p-3.5">Email Address</th>
-                <th className="p-3.5">Mobile Number</th>
-                <th className="p-3.5">Total Spent</th>
-                <th className="p-3.5">Orders Count</th>
-                <th className="p-3.5">Account Status</th>
-                <th className="p-3.5 text-right">Actions</th>
+              <tr className="border-b border-[#E6DFD3] bg-[#FCFBF8] text-left text-xs font-semibold text-[#5C554E]">
+                <th className="py-2.5 px-3">Customer</th>
+                <th className="py-2.5 px-3">City</th>
+                <th className="py-2.5 px-3 text-right">Orders</th>
+                {isOwnerRole && <th className="py-2.5 px-3 text-right">Spent</th>}
+                <th className="py-2.5 px-3">Last order</th>
+                <th className="py-2.5 px-3 text-right">Details</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E5E7EB]">
-              {filteredCustomers.map(c => (
-                <tr key={c.id} className="hover:bg-[#FFFFFF] transition-colors">
-                  <td className="p-3.5">
-                    <strong className="text-[#111111] block font-serif text-sm">{c.name}</strong>
-                    <span className="text-[10px] text-[#6B7280]">Joined: {c.createdAt}</span>
+            <tbody className="divide-y divide-[#E6DFD3]">
+              {filtered.map((c) => (
+                <tr key={c.key} className="hover:bg-[#FCFBF8]">
+                  <td className="py-2.5 px-3">
+                    <div className="font-medium text-[#292522]">{c.name}</div>
+                    <div className="text-xs text-[#5C554E] tabular-nums">{c.phone || '—'}</div>
                   </td>
-
-                  <td className="p-3.5 font-mono text-[11px] text-[#111111]">{c.email}</td>
-
-                  <td className="p-3.5 font-mono text-[11px]">{c.phone}</td>
-
-                  <td className="p-3.5 font-serif font-bold text-[#111111] text-sm">{formatPrice(c.totalSpent || 0)}</td>
-
-                  <td className="p-3.5 font-bold">{c.orders.length} Order(s)</td>
-
-                  <td className="p-3.5">
-                    <button
-                      onClick={() => handleToggleCustomerStatus(c.id || '')}
-                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase border ${
-                        c.status === 'Active' ? 'bg-green-100 text-green-800 border-green-300' : 'bg-red-100 text-red-800 border-red-300'
-                      }`}
-                    >
-                      {c.status}
-                    </button>
+                  <td className="py-2.5 px-3 text-[#5C554E]">
+                    {c.city ? `${c.city}${c.state ? `, ${c.state}` : ''}` : '—'}
                   </td>
-
-                  <td className="p-3.5 text-right">
+                  <td className="py-2.5 px-3 text-right tabular-nums font-medium">{c.orders.length}</td>
+                  {isOwnerRole && (
+                    <td className="py-2.5 px-3 text-right tabular-nums font-semibold">
+                      {formatRupees(c.totalSpent)}
+                    </td>
+                  )}
+                  <td className="py-2.5 px-3 text-[#5C554E] tabular-nums whitespace-nowrap">
+                    {formatIndianDate(c.lastOrderDate)}
+                  </td>
+                  <td className="py-2.5 px-3 text-right whitespace-nowrap">
                     <button
-                      onClick={() => {
-                        setSelectedCustomer(c);
-                        setInternalNotesInput(c.internalNotes || '');
-                      }}
-                      className="bg-[#111111] text-[#FFFFFF] px-3.5 py-1.5 rounded-xl font-bold uppercase text-[10px] hover:bg-[#C5A15A] hover:text-[#111111] transition-all border border-[#C5A15A]"
+                      type="button"
+                      onClick={() => openCustomer(c)}
+                      className="px-2.5 py-1 text-xs font-medium text-[#641E2B] border border-[#E6DFD3] hover:bg-[#F8F5EF] rounded-md cursor-pointer"
                     >
-                      View CRM Profile
+                      Open
                     </button>
                   </td>
                 </tr>
@@ -245,167 +181,90 @@ export const CustomerManagement: React.FC = () => {
             </tbody>
           </table>
         </div>
-      </div>
-
-      {/* Customer Profile Drawer / Modal */}
-      {selectedCustomer && createPortal(
-        <div className="fixed inset-0 z-[9999] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-fadeIn">
-          <div className="bg-white rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[90vh] my-auto">
-            
-            {/* Modal Header */}
-            <div className="p-5 bg-[#111111] text-[#FFFFFF] flex justify-between items-start shrink-0">
-              <div>
-                <span className="text-[10px] uppercase font-bold text-[#C5A15A] tracking-widest block">Patron CRM Profile</span>
-                <h3 className="font-serif font-bold text-xl text-[#FFFFFF]">{selectedCustomer.name}</h3>
-                <span className="text-xs text-[#E5E7EB]/80 font-mono">{selectedCustomer.email} • {selectedCustomer.phone}</span>
-              </div>
-              <button onClick={() => setSelectedCustomer(null)} className="p-1 text-[#E5E7EB] hover:text-white">
-                <X className="w-6 h-6" />
-              </button>
-            </div>
-
-            {/* Modal Scrollable Body */}
-            <div className="p-6 overflow-y-auto space-y-4 text-xs flex-1">
-              <div className="grid grid-cols-2 gap-3 text-xs">
-                <div className="p-3 bg-[#FFFFFF] border border-[#E5E7EB] rounded-xl">
-                  <span className="text-[#6B7280]">Lifetime Value:</span>
-                  <div className="font-serif text-lg font-bold text-[#111111]">{formatPrice(selectedCustomer.totalSpent || 0)}</div>
-                </div>
-                <div className="p-3 bg-[#FFFFFF] border border-[#E5E7EB] rounded-xl">
-                  <span className="text-[#6B7280]">Total Orders Count:</span>
-                  <div className="font-serif text-lg font-bold text-[#111111]">{selectedCustomer.orders.length}</div>
-                </div>
-              </div>
-
-              {/* Saved Delivery Addresses */}
-              <div className="space-y-2 text-xs">
-                <h4 className="font-bold text-[#111111]">Saved Delivery Addresses</h4>
-                {selectedCustomer.addresses.length === 0 ? (
-                  <p className="text-gray-500 italic">No saved address on profile.</p>
-                ) : (
-                  selectedCustomer.addresses.map(a => (
-                    <div key={a.id} className="p-3 border border-[#E5E7EB] rounded-xl bg-[#FFFFFF]">
-                      <strong>{a.name}</strong> - {a.street}, {a.city}, {a.state} - {a.pincode} (Ph: {a.phone})
-                    </div>
-                  ))
-                )}
-              </div>
-
-              {/* Internal Staff CRM Notes */}
-              <div className="space-y-2 text-xs pt-2 border-t border-[#E5E7EB]">
-                <h4 className="font-bold text-[#111111]">Internal Atelier Staff Notes</h4>
-                <textarea
-                  rows={3}
-                  value={internalNotesInput}
-                  onChange={(e) => setInternalNotesInput(e.target.value)}
-                  placeholder="Enter private notes about preferences, sizing requirements, or VIP history..."
-                  className="w-full border border-[#E5E7EB] p-2.5 rounded-xl bg-[#FFFFFF]"
-                />
-              </div>
-            </div>
-
-            {/* Modal Footer */}
-            <div className="p-4 bg-[#FFFFFF] border-t border-[#E5E7EB] flex gap-3 shrink-0">
-              <button
-                type="button"
-                onClick={handleSaveNotes}
-                className="flex-1 bg-[#111111] text-[#FFFFFF] py-3 font-bold uppercase text-xs rounded-xl hover:bg-[#C5A15A] hover:text-[#111111] transition-all border border-[#C5A15A]"
-              >
-                Save CRM Notes
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedCustomer(null)}
-                className="px-5 py-3 border border-[#E5E7EB] font-bold text-xs uppercase rounded-xl hover:bg-white transition-all"
-              >
-                Close Profile
-              </button>
-            </div>
-
-          </div>
-        </div>,
-        document.body
       )}
 
-      {/* Add Customer Modal */}
-      {showAddCustomerModal && createPortal(
-        <div className="fixed inset-0 z-[9999] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-fadeIn">
-          <div className="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl flex flex-col max-h-[90vh] my-auto">
-            
-            {/* Modal Header */}
-            <div className="p-5 bg-[#111111] text-[#FFFFFF] flex items-center justify-between shrink-0">
+      {/* Customer Detail Drawer */}
+      {selected && (
+        <div className="fixed inset-0 z-50 bg-[#292522]/40 flex justify-end">
+          <div className="bg-[#FFFFFF] w-full max-w-md h-full flex flex-col border-l border-[#E6DFD3] shadow-xl">
+            <div className="px-5 py-3.5 border-b border-[#E6DFD3] flex items-center justify-between">
               <div>
-                <h3 className="font-serif font-bold text-lg text-[#FFFFFF]">Add New Patron Profile</h3>
-                <p className="text-xs text-[#E5E7EB]/80">Register customer account manually in CRM</p>
+                <h2 className="text-base font-semibold text-[#292522]">{selected.name}</h2>
+                <p className="text-xs text-[#5C554E] tabular-nums">{selected.phone}</p>
               </div>
-              <button onClick={() => setShowAddCustomerModal(false)} className="p-1 text-[#E5E7EB] hover:text-white">
+              <button
+                type="button"
+                onClick={() => setSelected(null)}
+                className="p-1.5 text-[#5C554E] hover:text-[#292522] rounded-md cursor-pointer"
+                aria-label="Close customer details"
+              >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Modal Scrollable Form Body */}
-            <form id="add-customer-form" onSubmit={handleAddCustomer} className="p-6 overflow-y-auto space-y-3 text-xs flex-1">
-              <div>
-                <label className="block font-semibold text-[#6B7280] mb-1">Full Name *</label>
-                <input
-                  type="text"
-                  required
-                  value={newCustName}
-                  onChange={(e) => setNewCustName(e.target.value)}
-                  placeholder="e.g. Lakshmi Menon"
-                  className="w-full border border-[#E5E7EB] p-2.5 rounded-xl bg-[#FFFFFF] font-bold text-[#111111]"
+            <div className="flex-1 overflow-y-auto p-5 space-y-5 text-sm">
+              {selected.phone && (
+                <a
+                  href={`https://wa.me/${selected.phone.replace(/\D/g, '')}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#ECF4EF] border border-[#23533A]/25 rounded-md text-[#23533A]"
+                >
+                  <MessageCircle className="w-3.5 h-3.5" />
+                  <span>Message on WhatsApp</span>
+                </a>
+              )}
+
+              {/* Notes */}
+              <div className="space-y-2">
+                <label htmlFor="customer-note" className="block text-xs font-semibold text-[#5C554E] uppercase tracking-wider">
+                  Internal notes
+                </label>
+                <textarea
+                  id="customer-note"
+                  rows={3}
+                  value={noteDraft}
+                  onChange={(e) => setNoteDraft(e.target.value)}
+                  placeholder="Sizing preference, delivery notes..."
+                  className="w-full px-3 py-2 text-sm border border-[#E6DFD3] rounded-md focus:outline-none focus:border-[#641E2B]"
                 />
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={saveNote}
+                    className="px-3 py-1.5 text-xs font-semibold bg-[#641E2B] text-[#FFFFFF] rounded-md cursor-pointer"
+                  >
+                    Save note
+                  </button>
+                  {savedMsg && <span className="text-xs text-[#23533A]">Saved.</span>}
+                </div>
               </div>
 
-              <div>
-                <label className="block font-semibold text-[#6B7280] mb-1">Email Address *</label>
-                <input
-                  type="email"
-                  required
-                  value={newCustEmail}
-                  onChange={(e) => setNewCustEmail(e.target.value)}
-                  placeholder="lakshmi@example.com"
-                  className="w-full border border-[#E5E7EB] p-2.5 rounded-xl bg-[#FFFFFF]"
-                />
+              {/* Order History */}
+              <div className="space-y-2 border-t border-[#E6DFD3] pt-4">
+                <h3 className="text-xs font-semibold text-[#5C554E] uppercase tracking-wider">
+                  Order history ({selected.orders.length})
+                </h3>
+                <div className="border border-[#E6DFD3] rounded-md divide-y divide-[#E6DFD3]">
+                  {selected.orders.map((o) => (
+                    <div key={o.id} className="p-3 flex items-center justify-between gap-2">
+                      <div>
+                        <div className="font-medium text-[#292522] tabular-nums">{o.id}</div>
+                        <div className="text-xs text-[#5C554E] tabular-nums">
+                          {formatIndianDate(o.date)} • {o.status}
+                        </div>
+                      </div>
+                      {isOwnerRole && (
+                        <span className="font-medium tabular-nums">{formatRupees(o.total)}</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
               </div>
-
-              <div>
-                <label className="block font-semibold text-[#6B7280] mb-1">Mobile Phone *</label>
-                <input
-                  type="text"
-                  required
-                  value={newCustPhone}
-                  onChange={(e) => setNewCustPhone(e.target.value)}
-                  placeholder="+91 98470 12345"
-                  className="w-full border border-[#E5E7EB] p-2.5 rounded-xl bg-[#FFFFFF]"
-                />
-              </div>
-            </form>
-
-            {/* Modal Footer */}
-            <div className="p-4 bg-[#FFFFFF] border-t border-[#E5E7EB] flex gap-3 shrink-0">
-              <button
-                type="submit"
-                form="add-customer-form"
-                className="flex-1 bg-[#111111] text-[#FFFFFF] py-3 uppercase font-bold text-xs rounded-xl border border-[#C5A15A] hover:bg-[#C5A15A] hover:text-[#111111] transition-all"
-              >
-                Create Patron Account
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowAddCustomerModal(false)}
-                className="px-5 py-3 border border-[#E5E7EB] font-bold text-xs uppercase rounded-xl hover:bg-white transition-all"
-              >
-                Cancel
-              </button>
             </div>
-
           </div>
-        </div>,
-        document.body
+        </div>
       )}
-
     </div>
   );
 };
-

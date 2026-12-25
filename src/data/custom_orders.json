@@ -1,0 +1,248 @@
+[
+  {
+    "id": "KV-ORD-63324",
+    "invoiceId": "KV-INV-2026-63324",
+    "date": "December 25, 2026",
+    "status": "Confirmed",
+    "paymentStatus": "Pending",
+    "items": [
+      {
+        "product": {
+          "id": "prod-1792428237876",
+          "name": "Royal Tissue Saree",
+          "subtitle": "Kuthampully Traditional Weave",
+          "sku": "KV-TS",
+          "category": "women",
+          "subcategory": "TissueSarees",
+          "collection": "festive-edit",
+          "price": 1250,
+          "originalPrice": 1800,
+          "discountPercentage": 31,
+          "rating": 0,
+          "reviewCount": 0,
+          "inStock": true,
+          "stockCount": 20,
+          "lowStockThreshold": 5,
+          "allowBackorders": false,
+          "brand": "Kavish Kuthampully",
+          "isNew": true,
+          "isBestSeller": false,
+          "isFeatured": false,
+          "images": [
+            "/assets/uploads/products-1.webp",
+            "/assets/uploads/products-2.webp",
+            "/assets/uploads/products-3.webp",
+            "/assets/uploads/products-4.webp",
+            "/assets/uploads/products-5.webp",
+            "/assets/uploads/products-6.webp",
+            "/assets/uploads/products-7.webp"
+          ],
+          "sizes": [
+            "Free Size"
+          ],
+          "colors": [
+            {
+              "name": "Kasavu Gold",
+              "hex": "#D4AF37"
+            }
+          ],
+          "fabric": "100% Organic Cotton & 24k Zari",
+          "details": [
+            "Zari: Electroplated gold zari",
+            "100% Authentic Handloom Handcrafted in Kuthampully"
+          ],
+          "careInstructions": [
+            "Dry Clean Only",
+            "Iron on Reverse Zari"
+          ],
+          "fitInformation": "Standard Traditional Fit",
+          "tags": [
+            "Kuthampully",
+            "Authentic Weave",
+            "Handloom"
+          ],
+          "status": "Active",
+          "updatedAt": "2026-12-25T13:10:12.232Z",
+          "createdAt": "2026-12-25T13:10:12.232Z"
+        },
+        "size": "Free Size",
+        "color": {
+          "name": "Kasavu Gold",
+          "hex": "#D4AF37"
+        },
+        "quantity": 1,
+        "price": 1250
+      },
+      {
+        "product": {
+          "id": "prod-1787822818531",
+          "name": "Royal Printed Tissue Saree",
+          "subtitle": "Royal Printed Tissue Saree-Full body print",
+          "category": "women",
+          "subcategory": "Tissue Sarees",
+          "collection": "festive-edit",
+          "price": 1200,
+          "originalPrice": 2500,
+          "costPrice": 2500,
+          "rating": 5,
+          "reviewCount": 0,
+          "inStock": true,
+          "stockCount": 25,
+          "lowStockThreshold": 5,
+          "allowBackorders": false,
+          "brand": "Kavish Kuthampully Atelier",
+          "isNew": true,
+          "isBestSeller": true,
+          "isFeatured": true,
+          "images": [
+            "/assets/products/product_img_1.jpg",
+            "/assets/products/product_img_2.jpg",
+            "/assets/products/product_img_3.jpg",
+            "/assets/products/product_img_4.jpg",
+            "/assets/products/product_img_5.jpg",
+            "/assets/products/product_img_6.jpg",
+            "/assets/products/product_img_7.jpg",
+            "/assets/products/product_img_8.jpg",
+            "/assets/products/product_img_9.jpg",
+            "/assets/products/product_img_10.jpg",
+            "/assets/products/product_img_11.jpg"
+          ],
+          "sizes": [
+            "Free Size"
+          ],
+          "colors": [
+            {
+              "hex": "#D4AF37",
+              "name": "Kasavu Gold"
+            }
+          ],
+          "variants": [],
+          "fabric": "100% Organic Cotton & Golden Zari",
+          "details": [
+            "100% Authentic Handloom Handcrafted in Kuthampully"
+          ],
+          "careInstructions": [
+            "Dry Clean Only",
+            "Iron on Reverse Zari"
+          ],
+          "fitInformation": "Standard Traditional Fit",
+          "sku": "KV-RPTS",
+          "tags": [
+            "Kuthampully",
+            "Authentic Weave",
+            "Handloom"
+          ],
+          "createdAt": "2026-08-27T09:29:26.500217+00:00",
+          "updatedAt": "2026-08-27T09:29:26.500217+00:00"
+        },
+        "size": "Free Size",
+        "color": {
+          "hex": "#D4AF37",
+          "name": "Kasavu Gold"
+        },
+        "quantity": 1,
+        "price": 1200
+      },
+      {
+        "product": {
+          "id": "prod-1787823022531",
+          "name": "Royal Printed Cotton Saree",
+          "subtitle": "Royal Printed Cotton Saree-Full body print",
+          "sku": "KV-RPCS",
+          "category": "women",
+          "subcategory": "Kasavu Sarees",
+          "collection": "festive-edit",
+          "price": 1100,
+          "originalPrice": 1800,
+          "discountPercentage": 39,
+          "rating": 5,
+          "reviewCount": 1,
+          "inStock": true,
+          "stockCount": 15,
+          "lowStockThreshold": 5,
+          "allowBackorders": false,
+          "brand": "Kavish Kuthampully Atelier",
+          "isNew": true,
+          "isBestSeller": true,
+          "isFeatured": true,
+          "images": [
+            "/assets/products/product_img_12.jpg",
+            "/assets/products/product_img_13.jpg",
+            "/assets/products/product_img_14.jpg",
+            "/assets/products/product_img_15.jpg"
+          ],
+          "sizes": [
+            "Free Size"
+          ],
+          "colors": [
+            {
+              "hex": "#D4AF37",
+              "name": "Kasavu Gold"
+            }
+          ],
+          "fabric": "100% Organic Cotton &Golden Zari",
+          "details": [
+            "Zari: Electroplated gold zari",
+            "100% Authentic Handloom Handcrafted in Kuthampully"
+          ],
+          "careInstructions": [
+            "Dry Clean Only",
+            "Iron on Reverse Zari"
+          ],
+          "fitInformation": "Standard Traditional Fit",
+          "tags": [
+            "Kuthampully",
+            "Authentic Weave",
+            "Handloom"
+          ],
+          "status": "Active",
+          "updatedAt": "2026-12-25T13:10:44.978Z",
+          "createdAt": "2026-08-27T09:30:59.530128+00:00"
+        },
+        "size": "Free Size",
+        "color": {
+          "hex": "#D4AF37",
+          "name": "Kasavu Gold"
+        },
+        "quantity": 1,
+        "price": 1100
+      }
+    ],
+    "subtotal": 3550,
+    "discount": 0,
+    "shippingFee": 0,
+    "total": 3550,
+    "shippingAddress": {
+      "id": "addr-new",
+      "name": "Sanjay S",
+      "phone": "09539251789",
+      "street": "41B, 17th W Cross St., Metha Nagar",
+      "locality": "",
+      "city": "Kanchipuram",
+      "state": "Tamil Nadu",
+      "pincode": "600069"
+    },
+    "paymentMethod": "Cash on Delivery (Concierge Inspection on Doorstep)",
+    "trackingNumber": "KV-TRK-672384",
+    "estimatedDelivery": "4–10 days (Inside India)",
+    "timeline": [
+      {
+        "id": "tl-1798206192912",
+        "previousStatus": "None",
+        "newStatus": "Confirmed",
+        "timestamp": "2026-12-25T13:43:12.912Z",
+        "staffName": "Customer (Online Checkout)",
+        "remarks": "Order placed successfully. Payment: Pending via Cash on Delivery (Concierge Inspection on Doorstep)"
+      },
+      {
+        "id": "tl-1798206250532-cyne",
+        "previousStatus": "Confirmed",
+        "newStatus": "Confirmed",
+        "timestamp": "2026-12-25T13:44:10.532Z",
+        "staffName": "Sanjay",
+        "remarks": "Tracking added: KV-TRK-672384 (DTDC / India Post)"
+      }
+    ],
+    "courierProvider": "DTDC / India Post"
+  }
+]

@@ -40,38 +40,38 @@ export const CartPage: React.FC<CartPageProps> = ({ onProceedToCheckout }) => {
   };
 
   return (
-    <div className="py-12 bg-[#FFFFFF] min-h-screen animate-fadeIn">
+    <div className="py-10 sm:py-12 bg-[#F8F5EF] min-h-screen animate-fadeIn">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#111111] mb-2">
+        <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#292522] mb-2">
           Your Shopping Bag
         </h1>
-        <p className="text-xs text-[#6B7280] mb-8 font-light">
-          Review your handcrafted Kerala garments before proceeding to checkout.
+        <p className="text-sm text-[#5C554E] mb-8">
+          Review your handwoven garments before proceeding to checkout.
         </p>
 
         {cart.length === 0 ? (
-          <div className="bg-white p-12 text-center border border-[#E5E7EB] rounded-3xl shadow-xs space-y-4 max-w-xl mx-auto my-12">
-            <ShoppingBag className="w-12 h-12 text-[#C5A15A] mx-auto" />
-            <h3 className="font-serif text-2xl font-bold text-[#111111]">Your Shopping Bag is Empty</h3>
-            <p className="text-xs text-[#6B7280] font-light">Discover traditional Kerala Kasavu sarees, set mundus, and linen apparel.</p>
+          <div className="bg-white p-12 text-center border border-[#E6DFD3] rounded-2xl shadow-xs space-y-4 max-w-xl mx-auto my-12">
+            <ShoppingBag className="w-12 h-12 text-[#641E2B] mx-auto" />
+            <h3 className="font-serif text-2xl font-bold text-[#292522]">Your Shopping Bag is Empty</h3>
+            <p className="text-sm text-[#5C554E]">Discover Kuthampully sarees, set mundus, shirts and kids&rsquo; wear.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             
             <div className="lg:col-span-8 space-y-4">
               
-              <div className="bg-[#111111] text-[#FFFFFF] p-4 border-l-4 border-[#C5A15A] rounded-2xl shadow-xs">
+              <div className="bg-[#641E2B] text-[#FFFFFF] p-4 rounded-xl shadow-xs">
                 <div className="flex justify-between text-xs font-semibold mb-2">
                   {amountNeededForFreeShipping > 0 ? (
-                    <span>Add {formatPrice(amountNeededForFreeShipping)} more to unlock Complimentary Express Shipping</span>
+                    <span>Add {formatPrice(amountNeededForFreeShipping)} more for free delivery</span>
                   ) : (
-                    <span className="text-[#C5A15A] font-bold">Complimentary Express Shipping Unlocked!</span>
+                    <span className="text-[#F8F5EF] font-bold">Free delivery unlocked!</span>
                   )}
-                  <span className="text-[#C5A15A]">{Math.round(freeShippingProgress)}%</span>
+                  <span className="text-[#CEB481]">{Math.round(freeShippingProgress)}%</span>
                 </div>
-                <div className="w-full bg-[#0B241B] h-2 rounded-full overflow-hidden">
-                  <div className="bg-[#C5A15A] h-full transition-all duration-500 rounded-full" style={{ width: `${freeShippingProgress}%` }} />
+                <div className="w-full bg-[#4A141E] h-2 rounded-full overflow-hidden">
+                  <div className="bg-[#B99A61] h-full transition-all duration-300 rounded-full" style={{ width: `${freeShippingProgress}%` }} />
                 </div>
               </div>
 

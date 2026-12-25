@@ -1,366 +1,210 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import {
-  RotateCcw, Search, CheckCircle2, XCircle, Clock, Truck,
-  DollarSign, AlertCircle, User, Mail, ShieldCheck, ChevronRight, X
-} from 'lucide-react';
+import { MessageCircle, Check, AlertCircle } from 'lucide-react';
 import { useAdmin } from '../../context/AdminContext';
 import { useAuth } from '../../context/AuthContext';
-import { useProducts } from '../../context/ProductContext';
-import { useCurrency } from '../../context/CurrencyContext';
+import { formatRupees, formatIndianDate } from '../../utils/adminFormat';
 import type { ReturnRequest, ReturnStatus } from '../../types';
 
-export const ReturnsRefundsManagement: React.FC = () => {
-  const { returnRequests, updateReturnStatus, addAuditLog, addNotification } = useAdmin();
-  const { adminOrders, updateOrder, adminProfile } = useAuth();
-  const { restoreInventoryForOrder } = useProducts();
-  const { formatPrice } = useCurrency();
+interface ReturnsRefundsManagementProps {
+  isOwnerRole?: boolean;
+}
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [selectedReturn, setSelectedReturn] = useState<ReturnRequest | null>(null);
-  const [adminNotesInput, setAdminNotesInput] = useState('');
-  const [restockOnApproval, setRestockOnApproval] = useState(true);
+const STEP_TABS: Array<{ id: string; label: string }> = [
+  { id: 'all', label: 'All' },
+  { id: 'Requested', label: 'Request' },
+  { id: 'Pickup Scheduled', label: 'Pickup' },
+  { id: 'Returned', label: 'Received' },
+  { id: 'Refunded', label: 'Completed' },
+];
 
-  // Filter requests
-  const filteredRequests = useMemo(() => {
-    return returnRequests.filter(r => {
-      const q = searchQuery.toLowerCase().trim();
-      const matchesSearch =
-        !q ||
-        r.orderId.toLowerCase().includes(q) ||
-        r.customerName.toLowerCase().includes(q) ||
-        r.customerEmail.toLowerCase().includes(q) ||
-        r.productName.toLowerCase().includes(q);
+const WORKFLOW_OPTIONS: Array<{ status: ReturnStatus; label: string }> = [
+  { status: 'Requested', label: 'Request' },
+  { status: 'Pickup Scheduled', label: 'Pickup' },
+  { status: 'Returned', label: 'Received' },
+];
 
-      const matchesStatus = statusFilter === 'all' || r.status === statusFilter;
-      return matchesSearch && matchesStatus;
-    });
-  }, [returnRequests, searchQuery, statusFilter]);
+function badgeStyle(status: ReturnStatus): string {
+  switch (status) {
+    case 'Requested':
+    case 'Under Review':
+      return 'bg-[#F8F5EF] text-[#641E2B] border-[#641E2B]/30';
+    case 'Approved':
+    case 'Pickup Scheduled':
+      return 'bg-[#FDF4E3] text-[#7A5618] border-[#B99A61]/50';
+    case 'Returned':
+    case 'Refund Processing':
+      return 'bg-[#EEF3F8] text-[#23486B] border-[#23486B]/25';
+    case 'Refunded':
+      return 'bg-[#ECF4EF] text-[#23533A] border-[#23533A]/25';
+    case 'Rejected':
+      return 'bg-[#F9EDED] text-[#7F1D1D] border-[#7F1D1D]/25';
+    default:
+      return 'bg-[#F8F5EF] text-[#5C554E] border-[#E6DFD3]';
+  }
+}
 
-  const metrics = useMemo(() => {
-    const totalRequests = returnRequests.length;
-    const pendingReview = returnRequests.filter(r => r.status === 'Requested' || r.status === 'Under Review').length;
-    const approved = returnRequests.filter(r => r.status === 'Approved' || r.status === 'Pickup Scheduled' || r.status === 'Returned').length;
-    const refunded = returnRequests.filter(r => r.status === 'Refunded').length;
-    const totalRefundedAmount = returnRequests.filter(r => r.status === 'Refunded').reduce((acc, r) => acc + (r.refundAmount || 0), 0);
+export const ReturnsRefundsManagement: React.FC<ReturnsRefundsManagementProps> = ({
+  isOwnerRole = true,
+}) => {
+  const { returnRequests, updateReturnStatus, addAuditLog } = useAdmin();
+  const { adminProfile } = useAuth();
 
-    return { totalRequests, pendingReview, approved, refunded, totalRefundedAmount };
-  }, [returnRequests]);
+  const [tab, setTab] = useState<string>('all');
+  const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
-  const handleOpenModal = (req: ReturnRequest) => {
-    setSelectedReturn(req);
-    setAdminNotesInput(req.adminNotes || '');
-  };
+  const filtered = useMemo(() => {
+    if (tab === 'all') return returnRequests;
+    if (tab === 'Requested') {
+      return returnRequests.filter((r) => r.status === 'Requested' || r.status === 'Under Review');
+    }
+    if (tab === 'Refunded') {
+      return returnRequests.filter((r) => r.status === 'Refunded');
+    }
+    return returnRequests.filter((r) => r.status === tab);
+  }, [returnRequests, tab]);
 
-  const handleUpdateStatus = (newStatus: ReturnStatus) => {
-    if (!selectedReturn) return;
-
-    updateReturnStatus(selectedReturn.id, newStatus, adminNotesInput.trim());
-
-    // If approved or refunded, update linked order if available
-    const linkedOrder = adminOrders.find(o => o.id === selectedReturn.orderId);
-    if (linkedOrder) {
-      if (newStatus === 'Refunded') {
-        updateOrder({
-          ...linkedOrder,
-          status: 'Refunded',
-          paymentStatus: 'Refunded'
-        });
-        if (restockOnApproval) {
-          restoreInventoryForOrder(linkedOrder.items);
-        }
-      } else if (newStatus === 'Approved') {
-        updateOrder({
-          ...linkedOrder,
-          status: 'Return Approved'
-        });
+  const handleStatusChange = (req: ReturnRequest, nextStatus: ReturnStatus) => {
+    if (nextStatus === 'Refunded') {
+      if (!isOwnerRole) {
+        setFeedback({ type: 'err', text: 'Only the owner can issue refunds.' });
+        return;
+      }
+      if (
+        !window.confirm(
+          `Refund ${formatRupees(req.refundAmount)} for order ${req.orderId}? Make sure you also process it in Razorpay if paid online.`
+        )
+      ) {
+        return;
       }
     }
 
-    const staffName = adminProfile?.name || 'Super Admin';
+    updateReturnStatus(req.id, nextStatus);
     addAuditLog({
-      adminName: staffName,
-      adminRole: adminProfile?.role || 'Super Admin',
-      action: `Return Request for Order #${selectedReturn.orderId} updated to [${newStatus}]`,
-      entity: 'ReturnRequest',
-      entityId: selectedReturn.id,
-      previousValue: selectedReturn.status,
-      newValue: newStatus
+      adminName: adminProfile?.name || 'Admin',
+      adminRole: isOwnerRole ? 'Owner' : 'Staff',
+      action: `Return ${req.id}: ${req.status} → ${nextStatus}`,
+      entity: 'Return',
+      entityId: req.id,
+      previousValue: req.status,
+      newValue: nextStatus,
     });
-
-    addNotification({
-      title: `Return Request Updated: ${selectedReturn.orderId}`,
-      message: `Status changed to ${newStatus} for customer ${selectedReturn.customerName}.`,
-      type: 'return'
-    });
-
-    setSelectedReturn(null);
+    setFeedback({ type: 'ok', text: `Updated ${req.orderId} to ${nextStatus}.` });
   };
 
   return (
-    <div className="space-y-6 animate-fadeIn pb-12">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E5E7EB] pb-5">
-        <div>
-          <div className="inline-flex items-center gap-2 bg-[#C5A15A]/15 border border-[#C5A15A]/40 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest text-[#111111]">
-            <RotateCcw className="w-3.5 h-3.5 text-[#C5A15A]" />
-            <span>Customer Service &amp; Reverse Logistics</span>
-          </div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#111111] mt-1">
-            Returns, Exchanges &amp; Refunds
-          </h1>
-          <p className="text-xs text-[#1A1A1A]/70 font-light mt-0.5">
-            Manage customer return authorizations, inspect handloom conditions, schedule doorstep reverse pickups, and process refunds.
-          </p>
-        </div>
+    <div className="space-y-4">
+      <div>
+        <h1 className="text-xl font-semibold text-[#292522]">Exchanges &amp; Refunds</h1>
+        <p className="text-sm text-[#5C554E]">
+          Move each request through Request, Pickup, Received and Completed.
+        </p>
       </div>
 
-      {/* Metrics Row */}
-      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="bg-white border border-[#E5E7EB] rounded-2xl p-4 shadow-xs">
-          <span className="text-[10px] uppercase font-bold tracking-wider text-[#6B7280] block mb-1">
-            Total Requests
-          </span>
-          <div className="font-serif text-2xl font-bold text-[#111111]">
-            {metrics.totalRequests}
-          </div>
-          <p className="text-[10px] text-[#6B7280] mt-1">All time return claims</p>
-        </div>
-
-        <div className="bg-white border border-amber-200 rounded-2xl p-4 shadow-xs bg-amber-50/30">
-          <span className="text-[10px] uppercase font-bold tracking-wider text-amber-800 block mb-1">
-            Pending Review
-          </span>
-          <div className="font-serif text-2xl font-bold text-amber-900">
-            {metrics.pendingReview}
-          </div>
-          <p className="text-[10px] text-amber-700 mt-1">Requires artisan inspection</p>
-        </div>
-
-        <div className="bg-white border border-blue-200 rounded-2xl p-4 shadow-xs bg-blue-50/30">
-          <span className="text-[10px] uppercase font-bold tracking-wider text-blue-800 block mb-1">
-            Approved / In Transit
-          </span>
-          <div className="font-serif text-2xl font-bold text-blue-900">
-            {metrics.approved}
-          </div>
-          <p className="text-[10px] text-blue-700 mt-1">Reverse pickup active</p>
-        </div>
-
-        <div className="bg-white border border-emerald-200 rounded-2xl p-4 shadow-xs bg-emerald-50/30">
-          <span className="text-[10px] uppercase font-bold tracking-wider text-emerald-800 block mb-1">
-            Refunds Settled
-          </span>
-          <div className="font-serif text-2xl font-bold text-emerald-900">
-            {formatPrice(metrics.totalRefundedAmount)}
-          </div>
-          <p className="text-[10px] text-emerald-700 mt-1">{metrics.refunded} customer accounts settled</p>
-        </div>
-      </div>
-
-      {/* Filter and Search Bar */}
-      <div className="bg-white p-4 border border-[#E5E7EB] rounded-2xl shadow-xs flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between text-xs">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-3" />
-          <input
-            type="text"
-            placeholder="Search by Order ID, Customer Name, Email, or Garment..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full border border-[#E5E7EB] pl-10 pr-4 py-2 rounded-xl bg-[#FFFFFF] text-[#1A1A1A] focus:outline-none focus:border-[#C5A15A]"
-          />
-        </div>
-
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="border border-[#E5E7EB] px-3 py-2 bg-[#FFFFFF] rounded-xl font-semibold text-[#111111] focus:outline-none focus:border-[#C5A15A]"
+      {feedback && (
+        <div
+          className={`px-3.5 py-2.5 rounded-md border text-sm flex items-center gap-2 ${
+            feedback.type === 'ok'
+              ? 'bg-[#ECF4EF] border-[#23533A]/25 text-[#23533A]'
+              : 'bg-[#F9EDED] border-[#7F1D1D]/25 text-[#7F1D1D]'
+          }`}
         >
-          <option value="all">All Request Statuses</option>
-          <option value="Requested">Requested (New)</option>
-          <option value="Under Review">Under Review</option>
-          <option value="Approved">Approved</option>
-          <option value="Pickup Scheduled">Pickup Scheduled</option>
-          <option value="Returned">Returned to Loom</option>
-          <option value="Refund Processing">Refund Processing</option>
-          <option value="Refunded">Refunded (Completed)</option>
-          <option value="Rejected">Rejected</option>
-        </select>
+          {feedback.type === 'ok' ? <Check className="w-4 h-4 shrink-0" /> : <AlertCircle className="w-4 h-4 shrink-0" />}
+          <span>{feedback.text}</span>
+        </div>
+      )}
+
+      {/* Tabs */}
+      <div className="flex items-center gap-1 overflow-x-auto border-b border-[#E6DFD3]">
+        {STEP_TABS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => setTab(t.id)}
+            className={`px-3 py-2 text-sm whitespace-nowrap border-b-2 cursor-pointer ${
+              tab === t.id
+                ? 'border-[#641E2B] text-[#641E2B] font-semibold'
+                : 'border-transparent text-[#5C554E] hover:text-[#292522]'
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
       </div>
 
-      {/* Table */}
-      <div className="bg-white border border-[#E5E7EB] rounded-2xl shadow-xs overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-[#1A1A1A]">
-            <thead className="bg-[#FFFFFF] text-[#111111] font-serif font-bold uppercase tracking-wider text-[11px] border-b border-[#E5E7EB]">
-              <tr>
-                <th className="py-3 px-4">Request Date</th>
-                <th className="py-3 px-4">Order ID &amp; Garment</th>
-                <th className="py-3 px-4">Customer</th>
-                <th className="py-3 px-4">Return Reason</th>
-                <th className="py-3 px-4">Refund Amount</th>
-                <th className="py-3 px-4">Current Status</th>
-                <th className="py-3 px-4 text-right">Action</th>
+      {filtered.length === 0 ? (
+        <div className="bg-[#FFFFFF] border border-[#E6DFD3] rounded-md p-10 text-center text-sm text-[#5C554E]">
+          No exchanges or refunds waiting right now.
+        </div>
+      ) : (
+        <div className="bg-[#FFFFFF] border border-[#E6DFD3] rounded-md overflow-x-auto">
+          <table className="w-full text-sm border-collapse">
+            <thead>
+              <tr className="border-b border-[#E6DFD3] bg-[#FCFBF8] text-left text-xs font-semibold text-[#5C554E]">
+                <th className="py-2.5 px-3">Order</th>
+                <th className="py-2.5 px-3">Customer</th>
+                <th className="py-2.5 px-3">Reason</th>
+                <th className="py-2.5 px-3">Stage</th>
+                {isOwnerRole && <th className="py-2.5 px-3 text-right">Amount</th>}
+                <th className="py-2.5 px-3 text-right">Update</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E5E7EB]">
-              {filteredRequests.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="py-12 text-center text-[#6B7280]">
-                    No return or refund requests found.
+            <tbody className="divide-y divide-[#E6DFD3]">
+              {filtered.map((req) => (
+                <tr key={req.id} className="hover:bg-[#FCFBF8]">
+                  <td className="py-2.5 px-3 whitespace-nowrap">
+                    <div className="font-medium text-[#292522] tabular-nums">{req.orderId}</div>
+                    <div className="text-xs text-[#5C554E] tabular-nums">{formatIndianDate(req.requestedDate)}</div>
+                  </td>
+                  <td className="py-2.5 px-3">
+                    <div className="font-medium text-[#292522]">{req.customerName}</div>
+                    <div className="text-xs text-[#5C554E]">{req.productName || '—'}</div>
+                  </td>
+                  <td className="py-2.5 px-3 text-xs text-[#5C554E] max-w-[220px]">
+                    {req.reason || 'Size exchange'}
+                  </td>
+                  <td className="py-2.5 px-3 whitespace-nowrap">
+                    <span className={`inline-block text-xs font-medium px-2 py-0.5 rounded-sm border ${badgeStyle(req.status)}`}>
+                      {req.status}
+                    </span>
+                  </td>
+                  {isOwnerRole && (
+                    <td className="py-2.5 px-3 text-right font-medium tabular-nums whitespace-nowrap">
+                      {formatRupees(req.refundAmount)}
+                    </td>
+                  )}
+                  <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                    <div className="inline-flex items-center gap-1.5">
+                      <select
+                        value={req.status}
+                        onChange={(e) => handleStatusChange(req, e.target.value as ReturnStatus)}
+                        aria-label={`Update stage for ${req.orderId}`}
+                        className="px-2 py-1 text-xs border border-[#E6DFD3] rounded-md bg-[#FFFFFF] text-[#292522]"
+                      >
+                        {WORKFLOW_OPTIONS.map((opt) => (
+                          <option key={opt.status} value={opt.status}>
+                            {opt.label}
+                          </option>
+                        ))}
+                        {isOwnerRole && <option value="Refunded">Refunded</option>}
+                        <option value="Rejected">Rejected</option>
+                      </select>
+                      {req.customerEmail && (
+                        <a
+                          href={`mailto:${req.customerEmail}`}
+                          className="p-1.5 text-[#5C554E] hover:text-[#641E2B] rounded-md"
+                          title="Email customer"
+                        >
+                          <MessageCircle className="w-4 h-4" />
+                        </a>
+                      )}
+                    </div>
                   </td>
                 </tr>
-              ) : (
-                filteredRequests.map((req) => (
-                  <tr key={req.id} className="hover:bg-[#FCFAF5] transition-colors">
-                    <td className="py-3 px-4 font-mono text-[10px] text-[#6B7280]">
-                      {req.requestedDate}
-                    </td>
-                    <td className="py-3 px-4">
-                      <p className="font-mono text-xs font-bold text-[#111111]">{req.orderId}</p>
-                      <p className="text-[#6B7280] text-[11px]">{req.productName}</p>
-                    </td>
-                    <td className="py-3 px-4">
-                      <p className="font-bold text-[#1A1A1A]">{req.customerName}</p>
-                      <p className="text-[10px] text-[#6B7280] flex items-center gap-1">
-                        <Mail className="w-3 h-3 text-[#C5A15A]" />
-                        {req.customerEmail}
-                      </p>
-                    </td>
-                    <td className="py-3 px-4 text-[#6B7280] max-w-xs truncate">
-                      {req.reason}
-                    </td>
-                    <td className="py-3 px-4 font-bold text-emerald-800">
-                      {formatPrice(req.refundAmount)}
-                    </td>
-                    <td className="py-3 px-4">
-                      <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                        req.status === 'Refunded'
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : req.status === 'Rejected'
-                          ? 'bg-red-100 text-red-800'
-                          : req.status === 'Approved' || req.status === 'Pickup Scheduled'
-                          ? 'bg-blue-100 text-blue-800'
-                          : 'bg-amber-100 text-amber-800'
-                      }`}>
-                        {req.status}
-                      </span>
-                    </td>
-                    <td className="py-3 px-4 text-right">
-                      <button
-                        onClick={() => handleOpenModal(req)}
-                        className="bg-[#111111] hover:bg-[#C5A15A] hover:text-[#111111] text-[#FFFFFF] px-3 py-1.5 rounded-xl font-bold text-[11px] uppercase tracking-wider transition-all shadow-xs"
-                      >
-                        Manage
-                      </button>
-                    </td>
-                  </tr>
-                ))
-              )}
+              ))}
             </tbody>
           </table>
-        </div>
-      </div>
-
-      {/* ACTION MODAL */}
-      {selectedReturn && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 animate-fadeIn">
-          <div className="bg-white border border-[#C5A15A]/40 rounded-3xl shadow-2xl max-w-lg w-full flex flex-col text-[#1A1A1A]">
-            
-            <div className="bg-[#111111] text-[#FFFFFF] px-6 py-4 rounded-t-3xl flex items-center justify-between border-b border-[#C5A15A]/30">
-              <div>
-                <span className="text-[10px] uppercase font-bold text-[#C5A15A] tracking-widest block">
-                  Return Authorization
-                </span>
-                <h2 className="font-serif text-lg font-bold">
-                  Order: {selectedReturn.orderId}
-                </h2>
-              </div>
-              <button
-                onClick={() => setSelectedReturn(null)}
-                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-[#C5A15A] flex items-center justify-center transition-colors"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="p-6 space-y-4 text-xs">
-              
-              <div className="bg-[#FFFFFF] p-3 rounded-xl border border-[#E5E7EB] space-y-1">
-                <p><strong>Customer:</strong> {selectedReturn.customerName} ({selectedReturn.customerEmail})</p>
-                <p><strong>Garment:</strong> {selectedReturn.productName}</p>
-                <p><strong>Reason:</strong> <span className="italic">"{selectedReturn.reason}"</span></p>
-                <p><strong>Refund Amount:</strong> <span className="font-bold text-emerald-800">{formatPrice(selectedReturn.refundAmount)}</span></p>
-              </div>
-
-              <div>
-                <label className="text-[10px] font-bold uppercase text-[#6B7280] block mb-1">
-                  Admin Internal Inspection Notes
-                </label>
-                <textarea
-                  rows={3}
-                  value={adminNotesInput}
-                  onChange={(e) => setAdminNotesInput(e.target.value)}
-                  placeholder="Notes on fabric condition, zari inspection, courier reverse AWB..."
-                  className="w-full bg-[#FCFAF5] border border-[#E5E7EB] p-2.5 rounded-xl text-xs text-[#1A1A1A] focus:outline-none focus:border-[#C5A15A]"
-                />
-              </div>
-
-              <div className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  id="restockCheck"
-                  checked={restockOnApproval}
-                  onChange={(e) => setRestockOnApproval(e.target.checked)}
-                  className="rounded text-[#111111] focus:ring-[#C5A15A]"
-                />
-                <label htmlFor="restockCheck" className="text-xs text-[#1A1A1A] cursor-pointer">
-                  Automatically restock garment unit into inventory upon refund completion
-                </label>
-              </div>
-
-              {/* Status Action Buttons */}
-              <div>
-                <span className="text-[10px] font-bold uppercase text-[#6B7280] block mb-2">
-                  Update Return State
-                </span>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleUpdateStatus('Approved')}
-                    className="bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-xl font-bold uppercase text-[11px] tracking-wider transition-colors"
-                  >
-                    Approve Return
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleUpdateStatus('Pickup Scheduled')}
-                    className="bg-purple-600 hover:bg-purple-700 text-white py-2 rounded-xl font-bold uppercase text-[11px] tracking-wider transition-colors"
-                  >
-                    Schedule Pickup
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleUpdateStatus('Refunded')}
-                    className="bg-emerald-700 hover:bg-emerald-800 text-white py-2 rounded-xl font-bold uppercase text-[11px] tracking-wider transition-colors"
-                  >
-                    Process Refund
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleUpdateStatus('Rejected')}
-                    className="bg-red-700 hover:bg-red-800 text-white py-2 rounded-xl font-bold uppercase text-[11px] tracking-wider transition-colors"
-                  >
-                    Reject Claim
-                  </button>
-                </div>
-              </div>
-
-            </div>
-
-          </div>
         </div>
       )}
     </div>

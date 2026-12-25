@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getLiveProducts, saveLiveProducts } from '../../../lib/serverStore';
+import { getAdminSession, isOwner } from '../../../lib/adminAuth';
 import type { Product } from '../../../types';
 
 export async function GET() {
@@ -13,9 +14,14 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
+    const session = await getAdminSession();
+    if (!session) {
+      return NextResponse.json({ success: false, error: 'Sign in required.' }, { status: 401 });
+    }
+
     const body = await request.json();
     const currentProducts = getLiveProducts();
-    
+
     // Case 1: Bulk update of all products
     if (Array.isArray(body)) {
       saveLiveProducts(body);
@@ -28,13 +34,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: 'Product name is required.' }, { status: 400 });
     }
 
-    const existingIdx = currentProducts.findIndex(p => p.id === product.id);
-    let updatedProducts: Product[];
-    if (existingIdx >= 0) {
-      updatedProducts = currentProducts.map(p => p.id === product.id ? product : p);
-    } else {
-      updatedProducts = [product, ...currentProducts];
-    }
+    const existingIdx = currentProducts.findIndex((p) => p.id === product.id);
+    const updatedProducts =
+      existingIdx >= 0
+        ? currentProducts.map((p) => (p.id === product.id ? product : p))
+        : [product, ...currentProducts];
 
     saveLiveProducts(updatedProducts);
     return NextResponse.json({ success: true, product });
@@ -45,6 +49,14 @@ export async function POST(request: Request) {
 
 export async function DELETE(request: Request) {
   try {
+    const session = await getAdminSession();
+    if (!isOwner(session)) {
+      return NextResponse.json(
+        { success: false, error: 'Only the owner can delete products.' },
+        { status: 403 }
+      );
+    }
+
     const { searchParams } = new URL(request.url);
     const id = searchParams.get('id');
     if (!id) {
@@ -52,7 +64,7 @@ export async function DELETE(request: Request) {
     }
 
     const currentProducts = getLiveProducts();
-    const updated = currentProducts.filter(p => p.id !== id);
+    const updated = currentProducts.filter((p) => p.id !== id);
     saveLiveProducts(updated);
     return NextResponse.json({ success: true, removedId: id });
   } catch (err: any) {

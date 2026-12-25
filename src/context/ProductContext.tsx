@@ -260,41 +260,7 @@ export const ProductProvider: React.FC<{ children: React.ReactNode }> = ({ child
       }
     }).catch(err => console.warn('Reviews sync error:', err));
 
-    // 5. Fetch store content & announcement text independently
-    fetch('/api/store-content')
-      .then(res => res.json())
-      .then(data => {
-        if (!isMounted || !data?.success || !data.content) return;
-        if (data.content.announcementText) {
-          setAnnouncementTextState(data.content.announcementText);
-          try {
-            safeStorage.setItem(ANNOUNCEMENT_STORAGE_KEY, data.content.announcementText);
-          } catch (e) {
-            console.error(e);
-          }
-        }
-      })
-      .catch(err => console.warn('API store content sync error:', err));
-
-    fetchSupabaseStoreContent().then((dbStoreContent) => {
-      if (!isMounted || !dbStoreContent) return;
-      if (dbStoreContent.announcementText) {
-        setAnnouncementTextState(dbStoreContent.announcementText);
-        try {
-          safeStorage.setItem(ANNOUNCEMENT_STORAGE_KEY, dbStoreContent.announcementText);
-        } catch (e) {
-          console.error(e);
-        }
-      }
-      if (dbStoreContent.categories && Array.isArray(dbStoreContent.categories) && dbStoreContent.categories.length > 0) {
-        setCategories(dbStoreContent.categories);
-        try {
-          safeStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(dbStoreContent.categories));
-        } catch (e) {
-          console.error(e);
-        }
-      }
-    }).catch(err => console.warn('Store content sync error:', err));
+    // Store content is loaded once by AdminContext (no duplicate fetch needed here)
 
     return () => {
       isMounted = false;

@@ -1,145 +1,88 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
-import { ArrowRight, Sparkles, Compass } from 'lucide-react';
-import { useAdmin, DEFAULT_HERO_BANNERS } from '../../context/AdminContext';
-import type { HeroBanner } from '../../types';
+import React, { useMemo } from 'react';
+import { ArrowRight } from 'lucide-react';
 import { OptimizedImage } from '../common/OptimizedImage';
+import { useAdmin } from '../../context/AdminContext';
 
 interface HeroSectionProps {
   onNavigate: (view: string, categoryFilter?: string, collectionFilter?: string) => void;
 }
 
+const FALLBACK_HERO = {
+  title: 'Handwoven in Kuthampully, Made for Today',
+  subtitle: 'Authentic Kerala sarees, set mundus, shirts and kids’ wear delivered across India.',
+  image: '/assets/banners/hero_kavish.jpg',
+  ctaText: 'Shop Collection',
+  ctaLink: 'shop',
+  collectionSlug: undefined as string | undefined,
+};
+
 export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
-  const { storeContent, heroBanners } = useAdmin();
-  const [activeIdx, setActiveIdx] = useState(0);
+  const { heroBanners, storeContent } = useAdmin();
 
-  const bannersList: HeroBanner[] = useMemo(() => {
-    // 1. If live heroBanners is available in AdminContext
-    if (heroBanners && Array.isArray(heroBanners) && heroBanners.length > 0) {
-      const active = heroBanners.filter(b => b.isActive !== false);
-      if (active.length > 0) return active;
+  const activeBanner = useMemo(() => {
+    const activeFromList = (heroBanners || []).find((b) => b.isActive !== false);
+    if (activeFromList) {
+      return {
+        title: (activeFromList.title || FALLBACK_HERO.title).replace(/\n+/g, ' '),
+        subtitle: activeFromList.subtitle || FALLBACK_HERO.subtitle,
+        image: activeFromList.image || FALLBACK_HERO.image,
+        ctaText: activeFromList.primaryCtaText || FALLBACK_HERO.ctaText,
+        ctaLink: activeFromList.primaryCtaLink || FALLBACK_HERO.ctaLink,
+        collectionSlug: activeFromList.collectionSlug || undefined,
+      };
     }
 
-    // 2. If storeContent has heroBanners
-    if (storeContent?.heroBanners && Array.isArray(storeContent.heroBanners) && storeContent.heroBanners.length > 0) {
-      const active = storeContent.heroBanners.filter(b => b.isActive !== false);
-      if (active.length > 0) return active;
-    }
-
-    // 3. If storeContent has live bannerImage or heroTitle from database
     if (storeContent?.bannerImage || storeContent?.heroTitle) {
-      return [
-        {
-          id: 'banner-live-primary',
-          tag: 'Atelier Signature Edit',
-          title: storeContent.heroTitle || DEFAULT_HERO_BANNERS[0].title,
-          subtitle: storeContent.heroSubtitle || DEFAULT_HERO_BANNERS[0].subtitle,
-          image: storeContent.bannerImage || DEFAULT_HERO_BANNERS[0].image,
-          primaryCtaText: 'Shop Collection',
-          primaryCtaLink: 'shop',
-          secondaryCtaText: 'Explore Our Story',
-          secondaryCtaLink: 'heritage',
-          collectionSlug: 'kasavu-masterpieces',
-          isActive: true,
-          order: 1
-        }
-      ];
+      return {
+        title: (storeContent.heroTitle || FALLBACK_HERO.title).replace(/\n+/g, ' '),
+        subtitle: storeContent.heroSubtitle || FALLBACK_HERO.subtitle,
+        image: storeContent.bannerImage || FALLBACK_HERO.image,
+        ctaText: FALLBACK_HERO.ctaText,
+        ctaLink: FALLBACK_HERO.ctaLink,
+        collectionSlug: undefined,
+      };
     }
 
-    return DEFAULT_HERO_BANNERS;
+    return FALLBACK_HERO;
   }, [heroBanners, storeContent]);
 
-  // Automatically transition banners every 6 seconds
-  useEffect(() => {
-    if (!bannersList || bannersList.length <= 1) return;
-    const timer = setInterval(() => {
-      setActiveIdx(prev => (prev + 1) % bannersList.length);
-    }, 6000);
-    return () => clearInterval(timer);
-  }, [bannersList.length]);
-
-  const safeIdx = (activeIdx >= 0 && activeIdx < bannersList.length) ? activeIdx : 0;
-  const current = bannersList[safeIdx] || DEFAULT_HERO_BANNERS[0];
-
   return (
-    <section className="relative bg-[#000000] text-[#FFFFFF] min-h-[75vh] sm:min-h-[85vh] flex items-center overflow-hidden">
-      
-      {/* Background Image with Gradient Overlay */}
-      <div className="absolute inset-0 z-0 bg-[#000000]">
+    <section className="relative bg-[#292522] text-[#F8F5EF] min-h-[62vh] sm:min-h-[70vh] flex items-center overflow-hidden">
+      <div className="absolute inset-0 z-0">
         <OptimizedImage
-          key={current.id || current.image}
-          src={current.image}
-          alt={current.title || "Kavish Kerala Luxury Fashion Campaign"}
+          key={activeBanner.image}
+          src={activeBanner.image}
+          alt={activeBanner.title}
           preset="banner"
           priority={true}
           containerClassName="w-full h-full"
-          imageClassName="opacity-40 sm:opacity-45 transform scale-105 transition-all duration-1000 ease-out animate-fadeIn"
+          imageClassName="object-cover object-center w-full h-full"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#000000] via-[#000000]/90 sm:via-[#000000]/80 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#000000] via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#292522]/90 via-[#292522]/65 to-[#292522]/25" />
       </div>
 
-      {/* Content Container */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20 relative z-10 w-full">
-        <div className="max-w-2xl space-y-4 sm:space-y-6">
-          
-          {/* Campaign Tag */}
-          <div className="inline-flex items-center gap-2 bg-[#C5A15A]/20 border border-[#C5A15A]/60 px-3 py-1 text-[10px] sm:text-xs uppercase font-semibold text-[#C5A15A] tracking-[0.2em] transition-all duration-500 rounded-full">
-            <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 animate-pulse" />
-            <span>{current.tag}</span>
-          </div>
-
-          {/* Headline */}
-          <h1 className="font-serif text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-[1.1] text-[#FFFFFF] whitespace-pre-line tracking-tight transition-all duration-700">
-            {current.title}
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 w-full">
+        <div className="max-w-xl space-y-5">
+          <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] text-[#FFFFFF]">
+            {activeBanner.title}
           </h1>
-
-          {/* Subtitle */}
-          <p className="font-sans text-xs sm:text-sm md:text-base text-[#FFFFFF]/90 leading-relaxed max-w-xl font-light transition-all duration-700">
-            {current.subtitle}
+          <p className="text-base sm:text-lg text-[#F8F5EF]/90 leading-relaxed max-w-lg">
+            {activeBanner.subtitle}
           </p>
-
-          {/* CTA Buttons */}
-          <div className="pt-2 sm:pt-4 flex flex-col sm:flex-row gap-3 sm:gap-4 items-stretch sm:items-center">
+          <div className="pt-1">
             <button
-              onClick={() => onNavigate(current.primaryCtaLink || 'shop', undefined, current.collectionSlug || undefined)}
-              className="bg-[#C5A15A] text-[#000000] hover:bg-[#FFFFFF] hover:text-[#000000] px-6 sm:px-8 py-3.5 sm:py-4 text-xs font-bold uppercase tracking-[0.2em] transition-all shadow-xl flex items-center justify-center gap-3 border border-[#C5A15A] cursor-pointer rounded-full"
+              type="button"
+              onClick={() => onNavigate(activeBanner.ctaLink, undefined, activeBanner.collectionSlug)}
+              className="inline-flex items-center gap-2.5 bg-[#641E2B] hover:bg-[#4A141E] text-[#FFFFFF] px-7 py-3.5 rounded-lg text-sm font-semibold transition-colors cursor-pointer shadow-md border border-[#B99A61]/40"
             >
-              <span>{current.primaryCtaText || 'Shop Collection'}</span>
+              <span>{activeBanner.ctaText}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
-
-            <button
-              onClick={() => onNavigate(current.secondaryCtaLink || 'heritage')}
-              className="bg-transparent text-[#FFFFFF] border border-[#FFFFFF]/40 hover:border-[#C5A15A] hover:text-[#C5A15A] px-6 sm:px-8 py-3.5 sm:py-4 text-xs font-bold uppercase tracking-[0.2em] transition-all flex items-center justify-center gap-3 cursor-pointer rounded-full"
-            >
-              <Compass className="w-4 h-4" />
-              <span>{current.secondaryCtaText || 'Explore Our Story'}</span>
-            </button>
           </div>
-
-          {/* Slide Indicators */}
-          {bannersList.length > 1 && (
-            <div className="pt-6 sm:pt-8 flex items-center gap-2">
-              {bannersList.map((c, idx) => (
-                <button
-                  key={c.id || idx}
-                  onClick={() => setActiveIdx(idx)}
-                  aria-label={`Slide ${idx + 1}`}
-                  className={`h-1.5 rounded-full transition-all duration-500 cursor-pointer ${
-                    activeIdx === idx
-                      ? 'w-8 bg-[#C5A15A]'
-                      : 'w-2 bg-white/30 hover:bg-white/60'
-                  }`}
-                />
-              ))}
-            </div>
-          )}
-
         </div>
       </div>
-
     </section>
   );
 };

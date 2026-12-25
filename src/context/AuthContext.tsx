@@ -53,7 +53,7 @@ const DEFAULT_ADMIN_PROFILE: AdminProfile = {
   phone: '+91 98470 12345',
   name: 'Sanjay Suresh',
   email: 'admin@kavishhandlooms.com',
-  password: 'admin',
+  password: 'admin123',
   role: 'Super Admin'
 };
 

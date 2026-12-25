@@ -135,18 +135,24 @@ export const initializeRazorpayPayment = async (options: RazorpayPaymentOptions)
   }
 
   const amountInPaise = Math.round(options.amountInINR * 100);
+  const logoUrl =
+    typeof window !== 'undefined' && window.location.protocol === 'https:'
+      ? `${window.location.origin}/assets/logo.png`
+      : undefined;
+
+  const cleanPhone = (options.customerPhone || '').replace(/\D/g, '').slice(-10);
 
   const rzpOptions = {
     key: keyId,
     amount: amountInPaise,
     currency: options.currencyCode || 'INR',
     name: POLICY_CONFIG.COMPANY_LEGAL_NAME,
-    description: `Order #${options.orderId} • Authentic Kuthampully Handlooms`,
-    image: '/assets/logo.png',
+    description: `Order #${options.orderId} • Kuthampully Handlooms`,
+    ...(logoUrl ? { image: logoUrl } : {}),
     prefill: {
       name: options.customerName,
-      email: options.customerEmail || 'customer@kavish.com',
-      contact: options.customerPhone,
+      email: options.customerEmail || 'kavishlooms@gmail.com',
+      contact: cleanPhone || options.customerPhone,
     },
     notes: {
       order_id: options.orderId,
@@ -156,7 +162,7 @@ export const initializeRazorpayPayment = async (options: RazorpayPaymentOptions)
       customer_contact: options.customerPhone
     },
     theme: {
-      color: '#111111',
+      color: '#641E2B',
     },
     handler: async function (response: {
       razorpay_payment_id: string;

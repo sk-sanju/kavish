@@ -2,43 +2,38 @@
 
 import React, { useState } from 'react';
 import {
-  TrendingUp, Package, Truck, Users, Percent, Navigation,
-  DollarSign, BarChart3, Layout, Star, Bell, ShieldCheck, History, Settings,
-  Search, Plus, LogOut, Menu, X, ArrowLeft, Globe, Image as ImageIcon,
-  Kanban, Layers, RotateCcw
+  ClipboardList,
+  Package,
+  RefreshCw,
+  Users,
+  BarChart3,
+  Settings,
+  Sun,
+  LogOut,
+  Menu,
+  X,
+  ArrowLeft,
 } from 'lucide-react';
-const logoImg = '/assets/logo.png';
 import { useAuth } from '../../context/AuthContext';
 import { useAdmin } from '../../context/AdminContext';
-import { NotificationCenter } from './NotificationCenter';
+
+const logoImg = '/assets/logo.png';
 
 export type AdminTab =
   | 'overview'
   | 'orders'
-  | 'pipeline'
   | 'products'
-  | 'categories'
-  | 'inventory'
-  | 'customers'
-  | 'discounts'
-  | 'financials'
-  | 'shipping'
   | 'returns'
-  | 'reviews'
+  | 'customers'
   | 'analytics'
-  | 'roles'
-  | 'settings'
-  | 'banners'
-  | 'content'
-  | 'notifications'
-  | 'audit';
+  | 'settings';
 
 interface AdminLayoutProps {
   activeTab: AdminTab;
   setActiveTab: (tab: AdminTab) => void;
   children: React.ReactNode;
   onNavigateHome: () => void;
-  onOpenAddProductModal?: () => void;
+  isOwnerRole?: boolean;
 }
 
 export const AdminLayout: React.FC<AdminLayoutProps> = ({
@@ -46,205 +41,163 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
   setActiveTab,
   children,
   onNavigateHome,
-  onOpenAddProductModal
+  isOwnerRole = true,
 }) => {
-  const { logoutAdmin, adminProfile } = useAuth();
-  const { notifications, returnRequests } = useAdmin();
+  const { logoutAdmin, adminProfile, adminOrders, user } = useAuth();
+  const { returnRequests } = useAdmin();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [notifDrawerOpen, setNotifDrawerOpen] = useState(false);
-  const [quickSearch, setQuickSearch] = useState('');
 
-  const unreadNotifCount = notifications.filter(n => !n.read).length;
-  const pendingReturnsCount = returnRequests.filter(r => r.status === 'Requested' || r.status === 'Under Review').length;
+  const ordersList = adminOrders.length > 0 ? adminOrders : user.orders;
+  const toPackCount = ordersList.filter(
+    (o) => o.status === 'Pending' || o.status === 'Confirmed' || o.status === 'Processing'
+  ).length;
+  const waitingReturnsCount = returnRequests.filter(
+    (r) => r.status === 'Requested' || r.status === 'Under Review'
+  ).length;
 
-  // 15 Standard Core Navigation items ordered according to the luxury ERP specification
-  const navItems: { id: AdminTab; label: string; icon: any; badge?: string }[] = [
-    { id: 'overview', label: '1. Dashboard', icon: TrendingUp },
-    { id: 'orders', label: '2. Orders', icon: Truck, badge: 'Live' },
-    { id: 'pipeline', label: '3. Order Pipeline', icon: Kanban, badge: 'Kanban' },
-    { id: 'products', label: '4. Products', icon: Package },
-    { id: 'categories', label: '5. Categories', icon: Layout },
-    { id: 'inventory', label: '6. Inventory', icon: Layers, badge: 'Alerts' },
-    { id: 'customers', label: '7. Customers', icon: Users },
-    { id: 'discounts', label: '8. Coupons & Offers', icon: Percent },
-    { id: 'financials', label: '9. Payments & GST', icon: DollarSign },
-    { id: 'shipping', label: '10. Shipping & Logistics', icon: Navigation },
-    { id: 'returns', label: '11. Returns & Refunds', icon: RotateCcw, badge: pendingReturnsCount > 0 ? String(pendingReturnsCount) : undefined },
-    { id: 'reviews', label: '12. Reviews', icon: Star },
-    { id: 'analytics', label: '13. Analytics & Reports', icon: BarChart3 },
-    { id: 'roles', label: '14. Staff & Permissions', icon: ShieldCheck },
-    { id: 'settings', label: '15. Store Settings', icon: Settings },
-    // Ancillary CMS & Governance tools
-    { id: 'banners', label: 'Hero Banners CMS', icon: ImageIcon },
-    { id: 'content', label: 'Store Content CMS', icon: Globe },
-    { id: 'notifications', label: 'Notification Center', icon: Bell, badge: unreadNotifCount > 0 ? String(unreadNotifCount) : undefined },
-    { id: 'audit', label: 'Audit Trail Logs', icon: History },
+  const navItems: Array<{
+    id: AdminTab;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+    count?: number;
+    ownerOnly?: boolean;
+  }> = [
+    { id: 'overview', label: 'Today', icon: Sun },
+    { id: 'orders', label: 'Orders', icon: ClipboardList, count: toPackCount },
+    { id: 'products', label: 'Products', icon: Package },
+    { id: 'returns', label: 'Exchanges & Refunds', icon: RefreshCw, count: waitingReturnsCount },
+    { id: 'customers', label: 'Customers', icon: Users },
+    { id: 'analytics', label: 'Reports', icon: BarChart3, ownerOnly: true },
+    { id: 'settings', label: 'Settings', icon: Settings, ownerOnly: true },
   ];
 
+  const visibleNav = navItems.filter((item) => !item.ownerOnly || isOwnerRole);
+
+  const handleSignOut = async () => {
+    try {
+      await fetch('/api/admin/session', { method: 'DELETE' });
+    } catch {
+      // ignore network error on sign-out
+    }
+    logoutAdmin();
+    onNavigateHome();
+  };
+
   return (
-    <div className="min-h-screen bg-[#FFFFFF] flex flex-col font-sans text-[#1A1A1A]">
-      
-      {/* TOPBAR HEADER */}
-      <header className="bg-[#111111] text-[#FFFFFF] sticky top-0 z-40 px-4 sm:px-6 py-3 flex items-center justify-between shadow-md border-b border-[#C5A15A]/30">
-        
-        {/* Left Branding & Mobile Toggle */}
+    <div className="h-screen overflow-hidden bg-[#F8F5EF] flex flex-col font-sans text-[#292522]">
+      {/* Top Bar */}
+      <header className="bg-[#FFFFFF] border-b border-[#E6DFD3] shrink-0 z-40 px-4 sm:px-5 h-14 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <button
-            onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="lg:hidden p-1.5 text-[#C5A15A] hover:bg-white/10 rounded-lg"
-            title="Toggle Menu"
+            type="button"
+            onClick={() => setSidebarOpen((prev) => !prev)}
+            className="lg:hidden p-1.5 text-[#292522] hover:bg-[#F8F5EF] rounded-md cursor-pointer"
+            aria-label={sidebarOpen ? 'Close navigation' : 'Open navigation'}
           >
             {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
 
-          <div onClick={onNavigateHome} className="cursor-pointer flex items-center gap-3 group">
-            <div className="bg-[#FFFFFF] px-2.5 py-1 rounded-xl shadow-xs flex items-center">
-              <img
-                src={logoImg}
-                alt="KAVISH"
-                className="h-7 sm:h-8 w-auto object-contain"
-              />
-            </div>
-            <span className="bg-[#C5A15A] text-[#111111] text-[9px] uppercase font-bold px-2 py-0.5 rounded-full font-mono hidden sm:inline-block">
-              Atelier OS ERP
+          <button
+            type="button"
+            onClick={() => setActiveTab('orders')}
+            className="flex items-center gap-2.5 cursor-pointer"
+          >
+            <img src={logoImg} alt="Kavish Handlooms" className="h-10 w-auto object-contain mix-blend-multiply" />
+            <span className="text-xs font-semibold text-[#5C554E] border-l border-[#E6DFD3] pl-2.5 hidden sm:inline">
+              Shop Admin
+            </span>
+          </button>
+        </div>
+
+        <div className="flex items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            onClick={onNavigateHome}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#292522] bg-[#F8F5EF] hover:bg-[#EFEAE0] border border-[#E6DFD3] rounded-md cursor-pointer"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">View Store</span>
+          </button>
+
+          <div className="hidden sm:flex items-center gap-2 pl-2 border-l border-[#E6DFD3] text-xs">
+            <span className="font-medium text-[#292522]">{adminProfile.name}</span>
+            <span className="px-1.5 py-0.5 rounded-sm bg-[#F8F5EF] border border-[#E6DFD3] text-[11px] text-[#5C554E]">
+              {isOwnerRole ? 'Owner' : 'Staff'}
             </span>
           </div>
-        </div>
 
-        {/* Global Command / Quick Search Input */}
-        <div className="hidden md:flex items-center relative max-w-md w-full mx-4">
-          <Search className="w-4 h-4 text-[#C5A15A] absolute left-3" />
-          <input
-            type="text"
-            value={quickSearch}
-            onChange={(e) => setQuickSearch(e.target.value)}
-            placeholder="Search orders, SKU, customer name, coupon..."
-            className="w-full bg-[#000000] border border-[#C5A15A]/40 text-xs text-[#FFFFFF] pl-9 pr-4 py-2 rounded-xl focus:outline-none focus:border-[#C5A15A] placeholder:text-[#E5E7EB]/60 font-sans"
-          />
-        </div>
-
-        {/* Right Actions: Return to Storefront, Quick Actions, Notifications, Admin Profile */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          
-          {/* Return to Storefront Button in Top Right */}
           <button
-            onClick={onNavigateHome}
-            className="bg-[#000000] hover:bg-[#C5A15A] hover:text-[#111111] text-[#FFFFFF] border border-[#C5A15A]/50 px-3.5 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all shadow-xs cursor-pointer"
-            title="Return to Customer Storefront"
+            type="button"
+            onClick={handleSignOut}
+            className="inline-flex items-center gap-1 px-2 py-1.5 text-xs text-[#5C554E] hover:text-[#641E2B] hover:bg-[#F8F5EF] rounded-md cursor-pointer"
+            title="Sign out"
+            aria-label="Sign out"
           >
-            <ArrowLeft className="w-3.5 h-3.5 text-[#C5A15A]" />
-            <span className="hidden sm:inline">Storefront</span>
-            <span className="sm:hidden">Store</span>
+            <LogOut className="w-4 h-4" />
+            <span className="hidden md:inline">Sign out</span>
           </button>
-
-          {onOpenAddProductModal && (
-            <button
-              onClick={onOpenAddProductModal}
-              className="hidden md:flex bg-[#C5A15A] text-[#111111] px-3 py-1.5 text-xs font-bold uppercase rounded-xl hover:bg-[#FFFFFF] transition-all items-center gap-1 shadow-sm cursor-pointer"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Add Product</span>
-            </button>
-          )}
-
-          {/* Notifications Trigger */}
-          <button
-            onClick={() => setNotifDrawerOpen(true)}
-            className="p-2 bg-[#000000] border border-[#C5A15A]/40 text-[#C5A15A] rounded-xl relative hover:bg-[#C5A15A] hover:text-[#111111] transition-all cursor-pointer"
-            title="Notifications"
-          >
-            <Bell className="w-4 h-4" />
-            {unreadNotifCount > 0 && (
-              <span className="absolute -top-1 -right-1 bg-red-600 text-white font-bold text-[9px] w-4 h-4 rounded-full flex items-center justify-center border border-white">
-                {unreadNotifCount}
-              </span>
-            )}
-          </button>
-
-          {/* Admin User Profile */}
-          <div className="flex items-center gap-2 bg-[#000000] border border-[#C5A15A]/40 px-3 py-1.5 rounded-xl text-xs">
-            <ShieldCheck className="w-4 h-4 text-[#C5A15A]" />
-            <div className="hidden lg:block text-left">
-              <span className="font-bold text-[#FFFFFF] block leading-tight">{adminProfile.name}</span>
-              <span className="text-[9px] text-[#C5A15A] uppercase font-mono">{adminProfile.role || 'Super Admin'}</span>
-            </div>
-            <button
-              onClick={() => {
-                logoutAdmin();
-                onNavigateHome();
-              }}
-              className="text-[#E5E7EB]/70 hover:text-red-400 p-1 ml-1 cursor-pointer"
-              title="Sign Out Admin"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-            </button>
-          </div>
-
         </div>
       </header>
 
-      <div className="flex-1 flex overflow-hidden">
-        
-        {/* SIDEBAR NAVIGATION */}
+      <div className="flex-1 flex min-h-0 overflow-hidden">
+        {/* Sidebar */}
         <aside
-          className={`fixed lg:static inset-y-0 left-0 z-30 w-64 bg-[#111111] text-[#FFFFFF] flex flex-col justify-between transition-transform duration-300 transform border-r border-[#C5A15A]/20 ${
-            sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+          className={`fixed lg:static inset-y-0 left-0 top-14 lg:top-0 z-30 w-56 shrink-0 h-full overflow-y-auto bg-[#FFFFFF] border-r border-[#E6DFD3] transition-transform duration-200 lg:translate-x-0 ${
+            sidebarOpen ? 'translate-x-0 shadow-lg' : '-translate-x-full'
           }`}
         >
-          {/* Nav List */}
-          <div className="py-4 px-3 space-y-1 overflow-y-auto flex-1 max-h-[calc(100vh-65px)]">
-            <div className="px-3 py-1.5 text-[10px] uppercase font-bold tracking-widest text-[#C5A15A] border-b border-white/10 mb-2 flex items-center justify-between">
-              <span>Administration</span>
-              <span className="text-[9px] text-[#E5E7EB]/60">15 Modules</span>
-            </div>
-
-            {navItems.map((item) => {
+          <nav aria-label="Admin sections" className="p-2.5 space-y-0.5">
+            {visibleNav.map((item) => {
               const Icon = item.icon;
               const isActive = activeTab === item.id;
               return (
                 <button
                   key={item.id}
+                  type="button"
                   onClick={() => {
                     setActiveTab(item.id);
                     setSidebarOpen(false);
                   }}
-                  className={`w-full px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition-all cursor-pointer ${
+                  className={`w-full px-3 py-2 rounded-md text-sm flex items-center justify-between transition-colors cursor-pointer ${
                     isActive
-                      ? 'bg-[#C5A15A] text-[#111111] shadow-md font-bold'
-                      : 'text-[#E5E7EB]/90 hover:bg-white/10 hover:text-[#FFFFFF]'
+                      ? 'bg-[#641E2B] text-[#FFFFFF] font-medium'
+                      : 'text-[#292522] hover:bg-[#F8F5EF]'
                   }`}
                 >
-                  <div className="flex items-center gap-2.5 truncate">
-                    <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#111111]' : 'text-[#C5A15A]'}`} />
+                  <span className="flex items-center gap-2.5 truncate">
+                    <Icon className="w-4 h-4 shrink-0" />
                     <span className="truncate">{item.label}</span>
-                  </div>
-
-                  {item.badge && (
+                  </span>
+                  {typeof item.count === 'number' && item.count > 0 && (
                     <span
-                      className={`text-[9px] px-2 py-0.5 rounded-full font-bold uppercase shrink-0 ${
-                        isActive ? 'bg-[#111111] text-[#C5A15A]' : 'bg-[#000000] text-[#C5A15A] border border-[#C5A15A]/40'
+                      className={`text-xs tabular-nums px-1.5 py-0.5 rounded-sm font-medium ${
+                        isActive
+                          ? 'bg-[#FFFFFF]/20 text-[#FFFFFF]'
+                          : 'bg-[#F8F5EF] text-[#641E2B] border border-[#E6DFD3]'
                       }`}
                     >
-                      {item.badge}
+                      {item.count}
                     </span>
                   )}
                 </button>
               );
             })}
-          </div>
+          </nav>
         </aside>
 
-        {/* MAIN ADMIN CONTENT CONTAINER */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6 bg-[#FFFFFF]">
+        {/* Mobile backdrop */}
+        {sidebarOpen && (
+          <div
+            className="fixed inset-0 top-14 z-20 bg-[#292522]/30 lg:hidden"
+            onClick={() => setSidebarOpen(false)}
+          />
+        )}
+
+        {/* Main Content — only this area scrolls */}
+        <main className="flex-1 min-w-0 h-full overflow-y-auto overflow-x-hidden p-4 sm:p-6">
           {children}
         </main>
       </div>
-
-      {/* NOTIFICATIONS DRAWER OVERLAY */}
-      {notifDrawerOpen && (
-        <NotificationCenter onClose={() => setNotifDrawerOpen(false)} />
-      )}
-
     </div>
   );
 };
