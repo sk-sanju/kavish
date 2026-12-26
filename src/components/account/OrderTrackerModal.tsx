@@ -38,12 +38,22 @@ export const OrderTrackerModal: React.FC = () => {
   const isCancelled = selectedTrackingOrder.status === 'Cancelled';
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto animate-fadeIn">
-      <div className="bg-[#FFFFFF] w-full max-w-xl border border-[#B99A61] shadow-lg rounded-2xl p-6 sm:p-8 relative my-auto">
+    <div
+      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 pt-safe pb-safe overflow-y-auto animate-fadeIn"
+      onClick={() => setSelectedTrackingOrder(null)}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Order tracker"
+    >
+      <div
+        className="bg-[#FFFFFF] w-full max-w-xl max-h-[90dvh] overflow-y-auto border border-[#B99A61] shadow-lg rounded-2xl p-5 sm:p-8 relative my-auto"
+        onClick={(e) => e.stopPropagation()}
+      >
         
         <button
           onClick={() => setSelectedTrackingOrder(null)}
-          className="absolute top-4 right-4 p-1 text-[#641E2B] hover:text-[#B99A61] w-9 h-9 rounded-full bg-white flex items-center justify-center shadow-xs cursor-pointer transition-colors"
+          aria-label="Close order tracker"
+          className="absolute top-3 right-3 p-1 text-[#641E2B] hover:text-[#B99A61] w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-xs cursor-pointer transition-colors"
         >
           <X className="w-5 h-5" />
         </button>
@@ -66,7 +76,7 @@ export const OrderTrackerModal: React.FC = () => {
           )}
         </div>
 
-        <div className="mt-4 bg-[#641E2B] text-[#FFFFFF] p-4 flex items-center justify-between border-l-4 border-[#B99A61] rounded-2xl shadow-sm">
+        <div className="mt-4 bg-[#641E2B] text-[#FFFFFF] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-l-4 border-[#B99A61] rounded-2xl shadow-sm">
           <div>
             <span className="text-[10px] uppercase tracking-wider text-[#B99A61] block">Estimated Delivery</span>
             <span className="font-serif text-base font-bold text-white">{selectedTrackingOrder.estimatedDelivery || '4–10 Days'}</span>

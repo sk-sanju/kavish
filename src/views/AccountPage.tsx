@@ -132,8 +132,8 @@ export const AccountPage: React.FC = () => {
   }
 
   return (
-    <div className="py-8 sm:py-12 bg-[#F8F5EF] min-h-screen animate-fadeIn pb-24 lg:pb-12 text-[#292522]">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+    <div className="py-8 sm:py-12 bg-[#F8F5EF] min-h-dvh animate-fadeIn pb-[calc(6rem+env(safe-area-inset-bottom,0px))] lg:pb-12 text-[#292522]">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pl-safe pr-safe">
         
         {/* Profile Card Banner */}
         <div className="bg-[#641E2B] text-[#FFFFFF] p-6 sm:p-8 rounded-2xl shadow-xl mb-6 sm:mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6 border border-[#B99A61]/30">
@@ -168,7 +168,7 @@ export const AccountPage: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
           
           {/* Navigation Sidebar */}
-          <div className="lg:col-span-3 bg-white p-2.5 sm:p-4 border border-[#E6DFD3] rounded-2xl shadow-xs self-start flex flex-row overflow-x-auto lg:flex-col gap-1.5 text-xs uppercase font-semibold">
+          <div className="lg:col-span-3 bg-white p-2.5 sm:p-4 border border-[#E6DFD3] rounded-2xl shadow-xs self-start flex flex-row overflow-x-auto no-scrollbar lg:flex-col gap-1.5 text-xs uppercase font-semibold">
             <button
               onClick={() => setActiveTab('orders')}
               className={`px-4 py-2.5 sm:py-3 flex items-center gap-2.5 whitespace-nowrap transition-all rounded-xl cursor-pointer ${
@@ -491,8 +491,17 @@ export const AccountPage: React.FC = () => {
 
       {/* CUSTOMER RETURN REQUEST MODAL */}
       {returnModalOrder && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 animate-fadeIn">
-          <div className="bg-white border border-[#B99A61]/40 rounded-2xl shadow-lg max-w-lg w-full flex flex-col text-[#292522]">
+        <div
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 pt-safe pb-safe overflow-y-auto animate-fadeIn"
+          onClick={() => setReturnModalOrder(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Return and exchange request"
+        >
+          <div
+            className="bg-white border border-[#B99A61]/40 rounded-2xl shadow-lg max-w-lg max-h-[90dvh] overflow-y-auto w-full flex flex-col text-[#292522] my-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
             
             <div className="bg-[#641E2B] text-[#FFFFFF] px-6 py-4 rounded-t-3xl flex items-center justify-between border-b border-[#B99A61]/30">
               <div>

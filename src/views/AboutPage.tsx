@@ -68,12 +68,12 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
           </div>
 
           <div className="lg:col-span-6">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 min-[340px]:grid-cols-2 gap-4">
               <div className="space-y-4">
                 <img
                   src="/assets/categories/men_mundu.jpg"
                   alt="Traditional Men Double Mundu"
-                  className="rounded-2xl shadow-lg w-full aspect-[4/5] object-cover border border-[#B99A61]/30"
+                  className="rounded-2xl shadow-lg w-full aspect-[4/5] object-cover object-top border border-[#B99A61]/30"
                 />
                 <div className="p-5 rounded-2xl bg-[#0A0A0A] text-[#FFFFFF] space-y-1">
                   <span className="font-serif text-2xl font-bold text-[#B99A61]">500+</span>
@@ -89,7 +89,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
                 <img
                   src="/assets/categories/bridal_festive.jpg"
                   alt="Bridal and Festive Handloom Saree"
-                  className="rounded-2xl shadow-lg w-full aspect-[4/5] object-cover border border-[#B99A61]/30"
+                  className="rounded-2xl shadow-lg w-full aspect-[4/5] object-cover object-top border border-[#B99A61]/30"
                 />
               </div>
             </div>

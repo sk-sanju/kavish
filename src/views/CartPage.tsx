@@ -40,8 +40,8 @@ export const CartPage: React.FC<CartPageProps> = ({ onProceedToCheckout }) => {
   };
 
   return (
-    <div className="py-10 sm:py-12 bg-[#F8F5EF] min-h-screen animate-fadeIn">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="py-10 sm:py-12 bg-[#F8F5EF] min-h-dvh pb-[calc(6rem+env(safe-area-inset-bottom,0px))] lg:pb-12 animate-fadeIn">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pl-safe pr-safe">
         
         <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#292522] mb-2">
           Your Shopping Bag
@@ -97,7 +97,7 @@ export const CartPage: React.FC<CartPageProps> = ({ onProceedToCheckout }) => {
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-6 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#FFFFFF]">
+                    <div className="flex flex-wrap items-center justify-between sm:justify-end w-full sm:w-auto gap-3 sm:gap-6 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#E6DFD3]">
                       <div className="flex items-center border border-[#E6DFD3] rounded-xl overflow-hidden bg-[#FFFFFF]">
                         <button onClick={() => updateQuantity(item.id, item.quantity - 1)} className="px-3 py-1 text-xs font-bold text-[#292522]">-</button>
                         <span className="px-3 py-1 text-xs font-bold text-[#641E2B]">{item.quantity}</span>
@@ -133,9 +133,9 @@ export const CartPage: React.FC<CartPageProps> = ({ onProceedToCheckout }) => {
                       placeholder="Promo Code"
                       value={code}
                       onChange={(e) => setCode(e.target.value)}
-                      className="flex-1 border border-[#E6DFD3] px-3.5 py-2 text-xs focus:outline-none focus:border-[#B99A61] rounded-xl"
+                      className="flex-1 min-w-0 min-h-[42px] border border-[#E6DFD3] px-3.5 py-2 text-base sm:text-xs focus:outline-none focus:border-[#B99A61] rounded-xl"
                     />
-                    <button type="submit" className="bg-[#641E2B] text-[#FFFFFF] px-4 py-2 text-xs font-bold uppercase rounded-xl">Apply</button>
+                    <button type="submit" className="min-h-[42px] bg-[#641E2B] text-[#FFFFFF] px-4 py-2 text-xs font-bold uppercase rounded-xl shrink-0 cursor-pointer">Apply</button>
                   </form>
                 )}
                 {msg && <p className={`text-[10px] mt-1 ${msg.success ? 'text-green-700 font-bold' : 'text-red-600'}`}>{msg.message}</p>}

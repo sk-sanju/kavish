@@ -42,28 +42,28 @@ const HOME_CATEGORIES = [
 export const CategoryShowcase: React.FC<CategoryShowcaseProps> = ({ onNavigate }) => {
   return (
     <section className="py-12 sm:py-16 bg-[#F8F5EF] border-b border-[#E6DFD3]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-end justify-between mb-6 sm:mb-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pl-safe pr-safe">
+        <div className="flex flex-wrap items-end justify-between gap-2 mb-6 sm:mb-8">
           <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#292522]">
             Shop by Category
           </h2>
           <button
             type="button"
             onClick={() => onNavigate('shop')}
-            className="text-sm font-semibold text-[#641E2B] hover:text-[#4A141E] inline-flex items-center gap-1 cursor-pointer"
+            className="text-sm font-semibold text-[#641E2B] hover:text-[#4A141E] inline-flex items-center gap-1 min-h-[40px] cursor-pointer shrink-0"
           >
             <span>View All</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+        <div className="grid grid-cols-1 min-[340px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
           {HOME_CATEGORIES.map((cat) => (
             <button
               key={cat.id}
               type="button"
               onClick={() => onNavigate(cat.route)}
-              className="group text-left bg-[#FFFFFF] border border-[#E6DFD3] hover:border-[#B99A61] rounded-xl overflow-hidden transition-colors cursor-pointer flex flex-col"
+              className="group text-left bg-[#FFFFFF] border border-[#E6DFD3] hover:border-[#B99A61] rounded-xl overflow-hidden transition-colors cursor-pointer flex flex-col min-w-0"
             >
               <div className="aspect-[3/4] relative overflow-hidden bg-[#EFEAE0] w-full">
                 <OptimizedImage
@@ -72,7 +72,7 @@ export const CategoryShowcase: React.FC<CategoryShowcaseProps> = ({ onNavigate }
                   preset="card"
                   aspectRatio="3/4"
                   containerClassName="w-full h-full"
-                  imageClassName="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  imageClassName="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                 />
               </div>
               <div className="p-3 sm:p-4 flex items-center justify-between gap-2">

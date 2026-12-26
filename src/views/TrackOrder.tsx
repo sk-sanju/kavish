@@ -158,8 +158,8 @@ export const TrackOrder: React.FC = () => {
   const isReturnFlow = searchedOrder?.status?.startsWith('Return') || searchedOrder?.status?.startsWith('Refund');
 
   return (
-    <div className="py-8 sm:py-12 bg-[#F8F5EF] min-h-screen animate-fadeIn pb-24">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="py-8 sm:py-12 bg-[#F8F5EF] min-h-dvh animate-fadeIn pb-[calc(6rem+env(safe-area-inset-bottom,0px))] lg:pb-16">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pl-safe pr-safe">
         
         {/* Header Banner */}
         <div className="bg-[#641E2B] text-[#FFFFFF] p-8 sm:p-12 rounded-2xl shadow-xl mb-8 relative overflow-hidden text-center sm:text-left border border-[#B99A61]/30">
@@ -221,7 +221,7 @@ export const TrackOrder: React.FC = () => {
                 <h3 className="font-serif text-2xl font-bold text-white">
                   Order #{searchedOrder.id}
                 </h3>
-                <div className="flex flex-wrap items-center gap-2 text-xs text-[#E5E7EB] mt-1 font-mono">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-[#E5E7EB] mt-1 font-mono break-all sm:break-normal">
                   <span>Courier: <strong className="text-white">{searchedOrder.courierProvider || 'Standard Express'}</strong></span>
                   {searchedOrder.trackingNumber && (
                     <>

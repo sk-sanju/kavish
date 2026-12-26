@@ -43,9 +43,28 @@ export const Header: React.FC = () => {
         setIsAccountMenuOpen(false);
       }
     };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsAccountMenuOpen(false);
+        setIsMobileMenuOpen(false);
+      }
+    };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [setIsMobileMenuOpen]);
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isMobileMenuOpen]);
 
   const navigateTo = (href: string) => {
     setIsMobileMenuOpen(false);
@@ -60,20 +79,20 @@ export const Header: React.FC = () => {
 
   return (
     <header
-      className={`sticky top-0 z-40 transition-colors duration-200 ${
+      className={`sticky top-0 z-40 pt-safe transition-colors duration-200 ${
         isScrolled
           ? 'glass-header border-b border-[#E6DFD3] shadow-xs'
           : 'bg-[#F8F5EF] border-b border-[#E6DFD3]'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 sm:h-[72px]">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pl-safe pr-safe">
+        <div className="flex items-center justify-between gap-2 h-16 sm:h-[72px]">
           {/* Mobile menu toggle */}
-          <div className="flex items-center lg:hidden">
+          <div className="flex items-center lg:hidden shrink-0">
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="p-2 -ml-2 text-[#292522] hover:text-[#641E2B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#641E2B] rounded-lg min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
+              className="p-2 -ml-1 text-[#292522] hover:text-[#641E2B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#641E2B] rounded-lg min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
               aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={isMobileMenuOpen}
             >
@@ -85,7 +104,7 @@ export const Header: React.FC = () => {
           <button
             type="button"
             onClick={() => navigateTo('/')}
-            className="flex items-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#641E2B] rounded-md"
+            className="flex items-center min-w-0 shrink cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#641E2B] rounded-md"
             aria-label="Kavish Handlooms Home"
           >
             <img
@@ -94,7 +113,7 @@ export const Header: React.FC = () => {
               width={180}
               height={60}
               decoding="async"
-              className="h-12 sm:h-14 md:h-[60px] w-auto object-contain mix-blend-multiply"
+              className="h-10 min-[360px]:h-12 sm:h-14 md:h-[60px] w-auto max-w-[160px] min-[360px]:max-w-none object-contain mix-blend-multiply"
             />
           </button>
 
@@ -121,11 +140,11 @@ export const Header: React.FC = () => {
           </nav>
 
           {/* Utilities: Search, Account, Bag */}
-          <div className="flex items-center gap-1 sm:gap-2">
+          <div className="flex items-center gap-0.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setIsSearchOpen(true)}
-              className="p-2.5 text-[#292522] hover:text-[#641E2B] transition-colors rounded-full hover:bg-[#E6DFD3]/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#641E2B] cursor-pointer"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#292522] hover:text-[#641E2B] transition-colors rounded-full hover:bg-[#E6DFD3]/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#641E2B] cursor-pointer"
               aria-label="Search products"
             >
               <Search className="w-5 h-5" />
@@ -142,8 +161,9 @@ export const Header: React.FC = () => {
                     openCustomerAuthModal('login');
                   }
                 }}
-                className="hidden sm:flex items-center gap-1.5 px-2.5 py-2 text-[#292522] hover:text-[#641E2B] transition-colors rounded-full hover:bg-[#E6DFD3]/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#641E2B] cursor-pointer"
+                className="hidden sm:flex items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] px-2.5 text-[#292522] hover:text-[#641E2B] transition-colors rounded-full hover:bg-[#E6DFD3]/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#641E2B] cursor-pointer"
                 aria-label={mounted && isCustomerLoggedIn ? `Account (${user.name})` : 'Sign in to your account'}
+                aria-expanded={isCustomerLoggedIn ? isAccountMenuOpen : undefined}
               >
                 <User className="w-5 h-5" />
                 <span className="hidden xl:inline text-sm font-medium">
@@ -153,7 +173,7 @@ export const Header: React.FC = () => {
               </button>
 
               {isAccountMenuOpen && isCustomerLoggedIn && (
-                <div className="absolute right-0 top-full mt-2 w-60 bg-[#FFFFFF] border border-[#E6DFD3] shadow-lg rounded-xl p-2 z-50 text-[#292522] animate-fadeIn">
+                <div className="absolute right-0 top-full mt-2 w-60 max-w-[calc(100vw-1.5rem)] bg-[#FFFFFF] border border-[#E6DFD3] shadow-lg rounded-xl p-2 z-50 text-[#292522] animate-fadeIn">
                   <div className="px-3 py-2 border-b border-[#E6DFD3] mb-1">
                     <p className="font-semibold text-sm text-[#292522] truncate">{user.name}</p>
                     <p className="text-xs text-[#5C554E] truncate">{user.email || user.phone}</p>
@@ -195,7 +215,7 @@ export const Header: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsCartOpen(true)}
-              className="relative p-2.5 text-[#292522] hover:text-[#641E2B] transition-colors rounded-full hover:bg-[#E6DFD3]/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#641E2B] cursor-pointer"
+              className="relative min-w-[44px] min-h-[44px] flex items-center justify-center text-[#292522] hover:text-[#641E2B] transition-colors rounded-full hover:bg-[#E6DFD3]/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#641E2B] cursor-pointer"
               aria-label={`Shopping bag${mounted && itemCount > 0 ? `, ${itemCount} items` : ''}`}
             >
               <ShoppingBag className="w-5 h-5" />
@@ -211,7 +231,7 @@ export const Header: React.FC = () => {
 
       {/* Mobile Drawer */}
       {isMobileMenuOpen && (
-        <div className="lg:hidden fixed inset-0 top-16 sm:top-[72px] z-50 bg-[#F8F5EF] px-5 py-6 overflow-y-auto pb-28 border-t border-[#E6DFD3] animate-fadeIn">
+        <div className="lg:hidden fixed inset-x-0 bottom-0 top-[calc(4rem+env(safe-area-inset-top,0px))] sm:top-[calc(72px+env(safe-area-inset-top,0px))] z-50 bg-[#F8F5EF] px-5 pl-safe pr-safe py-6 overflow-y-auto pb-[calc(6rem+env(safe-area-inset-bottom,0px))] border-t border-[#E6DFD3] animate-fadeIn">
           <nav aria-label="Mobile menu" className="flex flex-col divide-y divide-[#E6DFD3]">
             {NAV_ITEMS.map((item) => (
               <button

@@ -15,10 +15,10 @@ export const WishlistPage: React.FC<WishlistPageProps> = ({ onSelectProduct, onN
   const { wishlist } = useWishlist();
 
   return (
-    <div className="py-12 bg-[#F8F5EF] min-h-screen animate-fadeIn text-[#292522]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="py-10 sm:py-12 bg-[#F8F5EF] min-h-dvh pb-[calc(6rem+env(safe-area-inset-bottom,0px))] lg:pb-12 animate-fadeIn text-[#292522]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pl-safe pr-safe">
         
-        <div className="border-b border-[#E6DFD3] pb-6 mb-8 flex items-center justify-between">
+        <div className="border-b border-[#E6DFD3] pb-6 mb-8 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#641E2B]">Saved Masterpieces</h1>
             <p className="text-xs text-[#5C554E] mt-1">Your curated collection of traditional Kerala attires and handlooms.</p>
@@ -43,7 +43,7 @@ export const WishlistPage: React.FC<WishlistPageProps> = ({ onSelectProduct, onN
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 min-[340px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
             {wishlist.map(product => (
               <ProductCard
                 key={product.id}

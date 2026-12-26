@@ -24,9 +24,9 @@ export const CuratedProducts: React.FC<CuratedProductsProps> = ({ onSelectProduc
 
   return (
     <section className="py-12 sm:py-16 bg-[#FCFBF8] border-b border-[#E6DFD3]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-end justify-between mb-6 sm:mb-8">
-          <div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pl-safe pr-safe">
+        <div className="flex flex-wrap items-end justify-between gap-2 mb-6 sm:mb-8">
+          <div className="min-w-0">
             <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#292522]">
               Best Sellers &amp; New Arrivals
             </h2>
@@ -37,7 +37,7 @@ export const CuratedProducts: React.FC<CuratedProductsProps> = ({ onSelectProduc
           <button
             type="button"
             onClick={() => onNavigate('shop')}
-            className="text-sm font-semibold text-[#641E2B] hover:text-[#4A141E] inline-flex items-center gap-1 cursor-pointer shrink-0"
+            className="text-sm font-semibold text-[#641E2B] hover:text-[#4A141E] inline-flex items-center gap-1 min-h-[40px] cursor-pointer shrink-0"
           >
             <span>Shop All</span>
             <ArrowRight className="w-4 h-4" />
@@ -50,7 +50,7 @@ export const CuratedProducts: React.FC<CuratedProductsProps> = ({ onSelectProduc
             <p className="text-sm text-[#5C554E] mt-1">Please check back in a moment.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+          <div className="grid grid-cols-1 min-[340px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
             {featuredEight.map((product, index) => (
               <ProductCard
                 key={product.id}

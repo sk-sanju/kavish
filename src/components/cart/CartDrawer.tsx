@@ -43,8 +43,17 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onProceedToCheckout }) =
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex justify-end">
-      <div className="bg-[#FFFFFF] w-full sm:max-w-md h-full flex flex-col justify-between shadow-lg animate-slideLeft">
+    <div
+      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex justify-end"
+      onClick={() => setIsCartOpen(false)}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Shopping bag"
+    >
+      <div
+        className="bg-[#FFFFFF] w-full sm:max-w-md h-dvh flex flex-col justify-between shadow-lg animate-slideLeft pt-safe pb-safe"
+        onClick={(e) => e.stopPropagation()}
+      >
         
         {/* Drawer Header */}
         <div className="p-5 border-b border-[#E6DFD3] bg-[#F8F5EF] flex items-center justify-between">
@@ -58,7 +67,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onProceedToCheckout }) =
 
           <button
             onClick={() => setIsCartOpen(false)}
-            className="p-1 text-[#292522] hover:text-[#641E2B] transition-colors w-8 h-8 rounded-full hover:bg-[#E6DFD3]/50 flex items-center justify-center cursor-pointer"
+            className="p-2 text-[#292522] hover:text-[#641E2B] transition-colors min-w-[40px] min-h-[40px] rounded-full hover:bg-[#E6DFD3]/50 flex items-center justify-center cursor-pointer"
             aria-label="Close bag"
           >
             <X className="w-5 h-5" />
@@ -195,7 +204,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onProceedToCheckout }) =
                     placeholder="Enter Coupon / Promo Code"
                     value={promoInput}
                     onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
-                    className="flex-1 px-3 py-2 border border-[#E6DFD3] rounded-xl text-xs uppercase font-medium focus:outline-none focus:border-[#B99A61] bg-[#FFFFFF]"
+                    className="flex-1 min-w-0 px-3 py-2.5 min-h-[42px] border border-[#E6DFD3] rounded-xl text-base sm:text-xs uppercase font-medium focus:outline-none focus:border-[#B99A61] bg-[#FFFFFF]"
                   />
                   <button
                     type="submit"

@@ -251,7 +251,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOrderSuccess, onNa
 
   if (cart.length === 0) {
     return (
-      <div className="py-16 bg-[#F8F5EF] min-h-[75vh] flex items-center justify-center p-4 animate-fadeIn">
+      <div className="py-16 bg-[#F8F5EF] min-h-[75dvh] flex items-center justify-center p-4 animate-fadeIn">
         <div className="bg-white p-8 sm:p-12 border border-[#E6DFD3] rounded-2xl shadow-xl max-w-md w-full text-center space-y-5">
           <div className="w-16 h-16 rounded-full bg-[#641E2B] text-[#B99A61] flex items-center justify-center mx-auto shadow-md">
             <ShoppingCart className="w-8 h-8" />
@@ -274,8 +274,8 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOrderSuccess, onNa
   }
 
   return (
-    <div className="py-8 sm:py-12 bg-[#F8F5EF] min-h-screen animate-fadeIn pb-24 lg:pb-12">
-      <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8">
+    <div className="py-8 sm:py-12 bg-[#F8F5EF] min-h-dvh animate-fadeIn pb-[calc(6rem+env(safe-area-inset-bottom,0px))] lg:pb-12">
+      <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pl-safe pr-safe">
         <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#292522] mb-6">
           Checkout
         </h1>

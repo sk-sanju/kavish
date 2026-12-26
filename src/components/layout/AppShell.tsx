@@ -50,10 +50,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-[#F8F5EF] font-sans antialiased text-[#292522]">
+    <div className="min-h-dvh flex flex-col justify-between bg-[#F8F5EF] font-sans antialiased text-[#292522] overflow-x-clip">
       {!isAdminRoute && <Header />}
 
-      <main className="flex-1">{children}</main>
+      <main className="flex-1 w-full min-w-0">{children}</main>
 
       {!isAdminRoute && <Footer onNavigate={handleNavigate} />}
       {!isAdminRoute && <MobileNavigation />}

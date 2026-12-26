@@ -80,8 +80,8 @@ export const FAQPage: React.FC = () => {
   const cleanWhatsapp = (storeContent?.contactInfo?.whatsappNumber || POLICY_CONFIG.WHATSAPP_NUMBER).replace(/[^0-9]/g, '');
 
   return (
-    <div className="py-8 sm:py-12 bg-[#F8F5EF] min-h-screen animate-fadeIn">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="py-8 sm:py-12 bg-[#F8F5EF] min-h-dvh pb-[calc(6rem+env(safe-area-inset-bottom,0px))] lg:pb-12 animate-fadeIn">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pl-safe pr-safe">
         
         {/* Header Banner */}
         <div className="bg-[#641E2B] text-[#FFFFFF] p-8 sm:p-12 rounded-2xl shadow-xl mb-10 relative overflow-hidden text-center sm:text-left">
@@ -173,7 +173,7 @@ export const FAQPage: React.FC = () => {
               Our Kerala handloom concierge is here to assist with custom draping, wedding sets, or delivery questions.
             </p>
           </div>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap justify-center sm:justify-end gap-3">
             <a
               href={`https://wa.me/${cleanWhatsapp}`}
               target="_blank"

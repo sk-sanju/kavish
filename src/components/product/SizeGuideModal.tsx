@@ -12,11 +12,21 @@ export const SizeGuideModal: React.FC = () => {
   const customChart = sizeGuideProduct?.sizeChart;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto animate-fadeIn">
-      <div className="bg-[#FFFFFF] w-full max-w-2xl border border-[#B99A61] shadow-lg rounded-2xl p-6 sm:p-8 relative max-h-[85vh] overflow-y-auto my-auto">
+    <div
+      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 pt-safe pb-safe overflow-y-auto animate-fadeIn"
+      onClick={() => setIsSizeGuideOpen(false)}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Size and measurement guide"
+    >
+      <div
+        className="bg-[#FFFFFF] w-full max-w-2xl border border-[#B99A61] shadow-lg rounded-2xl p-5 sm:p-8 relative max-h-[88dvh] overflow-y-auto my-auto"
+        onClick={(e) => e.stopPropagation()}
+      >
         <button
           onClick={() => setIsSizeGuideOpen(false)}
-          className="absolute top-4 right-4 p-1 text-[#641E2B] hover:text-[#B99A61] w-9 h-9 rounded-full bg-white flex items-center justify-center shadow-xs cursor-pointer transition-colors"
+          aria-label="Close size guide"
+          className="absolute top-3 right-3 p-1 text-[#641E2B] hover:text-[#B99A61] w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-xs cursor-pointer transition-colors"
         >
           <X className="w-5 h-5" />
         </button>

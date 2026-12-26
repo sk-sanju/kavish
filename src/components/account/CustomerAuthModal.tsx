@@ -43,13 +43,23 @@ export const CustomerAuthModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn">
-      <div className="bg-[#FFFFFF] w-full max-w-xl border border-[#B99A61]/60 shadow-lg rounded-2xl overflow-hidden relative text-[#292522]">
+    <div
+      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 pt-safe pb-safe overflow-y-auto animate-fadeIn"
+      onClick={closeCustomerAuthModal}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Customer account sign in"
+    >
+      <div
+        className="bg-[#FFFFFF] w-full max-w-xl max-h-[90dvh] overflow-y-auto border border-[#B99A61]/60 shadow-lg rounded-2xl relative text-[#292522] my-auto"
+        onClick={(e) => e.stopPropagation()}
+      >
         
         {/* Close Button */}
         <button
           onClick={closeCustomerAuthModal}
-          className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-white/90 text-[#641E2B] hover:bg-[#641E2B] hover:text-[#B99A61] flex items-center justify-center transition-all shadow-sm cursor-pointer"
+          aria-label="Close sign in dialog"
+          className="absolute top-3 right-3 z-10 w-10 h-10 rounded-full bg-white/95 text-[#641E2B] hover:bg-[#641E2B] hover:text-[#B99A61] flex items-center justify-center transition-all shadow-sm cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
@@ -68,7 +78,7 @@ export const CustomerAuthModal: React.FC = () => {
           </p>
 
           {/* Mode Switcher Tabs */}
-          <div className="flex justify-center gap-2 mt-6 bg-[#292522] p-1.5 rounded-full border border-[#B99A61]/40 max-w-xs mx-auto text-xs font-semibold uppercase">
+          <div className="flex justify-center gap-1.5 sm:gap-2 mt-5 sm:mt-6 bg-[#292522] p-1.5 rounded-full border border-[#B99A61]/40 max-w-xs mx-auto text-xs font-semibold uppercase">
             <button
               onClick={() => openCustomerAuthModal('register')}
               className={`flex-1 py-2 px-3 rounded-full transition-all flex items-center justify-center gap-1.5 cursor-pointer ${

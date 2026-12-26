@@ -42,21 +42,82 @@
 
   html {
     scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    overflow-x: clip;
+    font-size: 16px;
+  }
+
+  /* Gentle scaling on very large monitors & TVs so text stays comfortable */
+  @media (min-width: 1920px) {
+    html {
+      font-size: 17px;
+    }
+  }
+
+  @media (min-width: 2560px) {
+    html {
+      font-size: 18px;
+    }
   }
 
   body {
     font-family: 'Source Sans 3', Georgia, system-ui, -apple-system, sans-serif;
     background-color: var(--kavish-bg);
     color: var(--kavish-text);
-    overflow-x: hidden;
+    overflow-x: clip;
+    overflow-wrap: break-word;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    min-height: 100dvh;
   }
 
   h1, h2, h3, h4, .font-serif-luxury {
     font-family: 'Playfair Display', Georgia, serif;
     letter-spacing: -0.015em;
+    overflow-wrap: break-word;
   }
+
+  /* Consistent keyboard focus indicator */
+  :focus-visible {
+    outline: 2px solid var(--kavish-primary);
+    outline-offset: 2px;
+  }
+
+  /* Keep long links wrapping cleanly */
+  a {
+    overflow-wrap: break-word;
+  }
+}
+
+/* Safe area helpers for notched phones and rounded corners */
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.pl-safe {
+  padding-left: env(safe-area-inset-left, 0px);
+}
+.pr-safe {
+  padding-right: env(safe-area-inset-right, 0px);
+}
+.px-safe {
+  padding-left: max(0.75rem, env(safe-area-inset-left, 0px));
+  padding-right: max(0.75rem, env(safe-area-inset-right, 0px));
+}
+.bottom-nav-offset {
+  bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Hide scrollbars cleanly for horizontal touch carousels */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Maximum two fonts across the storefront */

@@ -30,8 +30,8 @@ export const ContactPage: React.FC = () => {
   };
 
   return (
-    <div className="py-12 bg-[#F8F5EF] min-h-screen animate-fadeIn">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="py-10 sm:py-12 bg-[#F8F5EF] min-h-dvh pb-[calc(6rem+env(safe-area-inset-bottom,0px))] lg:pb-12 animate-fadeIn">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pl-safe pr-safe">
         
         {/* Page Banner */}
         <div className="bg-[#641E2B] text-[#FFFFFF] p-8 sm:p-12 rounded-2xl shadow-xl mb-12 relative overflow-hidden">
@@ -92,9 +92,9 @@ export const ContactPage: React.FC = () => {
 
               <div className="flex items-start gap-3 p-3 bg-[#FFFFFF] rounded-xl border border-[#E6DFD3]">
                 <Mail className="w-5 h-5 text-[#B99A61] shrink-0 mt-0.5" />
-                <div>
+                <div className="min-w-0">
                   <strong className="text-[#641E2B] font-bold block">Email Support:</strong>
-                  <p className="text-[#5C554E]">{contact.email}</p>
+                  <p className="text-[#5C554E] break-all sm:break-normal">{contact.email}</p>
                 </div>
               </div>
 

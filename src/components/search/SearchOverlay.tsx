@@ -43,33 +43,39 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ onSelectProduct, o
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#FFFFFF]/95 backdrop-blur-md overflow-y-auto p-4 sm:p-8 animate-fadeIn">
+    <div
+      className="fixed inset-0 z-50 bg-[#FFFFFF]/98 backdrop-blur-md overflow-y-auto p-4 sm:p-8 pt-safe pb-safe animate-fadeIn"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Search store"
+    >
       <div className="max-w-5xl mx-auto">
         
-        <div className="flex items-center justify-between pb-6 border-b border-[#B99A61]/30">
-          <div className="flex items-center gap-2">
-            <span className="font-serif text-2xl font-bold tracking-widest text-[#641E2B]">KAVISH</span>
-            <span className="text-xs text-[#B99A61] font-semibold uppercase tracking-widest">Store Search</span>
+        <div className="flex items-center justify-between gap-2 pb-5 border-b border-[#B99A61]/30">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="font-serif text-xl sm:text-2xl font-bold tracking-widest text-[#641E2B]">KAVISH</span>
+            <span className="text-xs text-[#B99A61] font-semibold uppercase tracking-widest truncate">Store Search</span>
           </div>
 
           <button
             onClick={() => setIsSearchOpen(false)}
-            className="p-2 text-[#641E2B] hover:text-[#B99A61] transition-colors"
+            aria-label="Close search"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-[#F8F5EF] text-[#641E2B] hover:text-[#B99A61] transition-colors cursor-pointer shrink-0"
           >
-            <X className="w-7 h-7" />
+            <X className="w-6 h-6" />
           </button>
         </div>
 
-        <div className="py-8 border-b border-[#E6DFD3]">
+        <div className="py-6 sm:py-8 border-b border-[#E6DFD3]">
           <div className="relative flex items-center">
-            <Search className="w-7 h-7 text-[#B99A61] absolute left-4" />
+            <Search className="w-5 h-5 sm:w-6 sm:h-6 text-[#B99A61] absolute left-4 pointer-events-none" />
             <input
               type="text"
               autoFocus
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search Kasavu Sarees, Mundu, European Linen Shirts, Kids Wear..."
-              className="w-full bg-white border border-[#B99A61]/40 pl-14 pr-12 py-4 text-sm sm:text-base font-sans text-[#292522] placeholder-[#6B7280]/60 focus:outline-none focus:border-[#641E2B] shadow-sm rounded-xl"
+              placeholder="Search Kasavu Sarees, Mundu, Shirts..."
+              className="w-full bg-white border border-[#B99A61]/40 pl-12 pr-12 py-3.5 sm:py-4 text-base font-sans text-[#292522] placeholder-[#6B7280]/70 focus:outline-none focus:border-[#641E2B] shadow-sm rounded-xl"
             />
             {query && (
               <button
@@ -97,7 +103,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ onSelectProduct, o
                 <p className="text-xs">Try searching for "Kasavu", "Mundu", "Silk", or "Linen"</p>
               </div>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 min-[340px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
                 {filteredProducts.map(prod => (
                   <div
                     key={prod.id}

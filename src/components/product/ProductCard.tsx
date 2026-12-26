@@ -65,7 +65,16 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   return (
     <article
       onClick={handleSelect}
-      className="group cursor-pointer bg-[#FFFFFF] border border-[#E6DFD3] hover:border-[#B99A61] rounded-xl overflow-hidden transition-colors flex flex-col justify-between h-full"
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleSelect();
+        }
+      }}
+      role="button"
+      tabIndex={0}
+      aria-label={`View ${displayName}`}
+      className="group cursor-pointer bg-[#FFFFFF] border border-[#E6DFD3] hover:border-[#B99A61] rounded-xl overflow-hidden transition-colors flex flex-col justify-between h-full min-w-0 focus-visible:ring-2 focus-visible:ring-[#641E2B] focus-visible:outline-none"
     >
       {/* Product Photo */}
       <div className="relative aspect-[3/4] overflow-hidden bg-[#EFEAE0]">
@@ -76,7 +85,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           priority={priority}
           aspectRatio="3/4"
           containerClassName="w-full h-full"
-          imageClassName="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+          imageClassName="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
         />
 
         {isOutOfStock && (
@@ -89,30 +98,30 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
         {/* Real reviews only — top-left so bottom buttons stay unobstructed */}
         {hasRealReviews && (
-          <div className="absolute top-2 left-2 bg-[#FFFFFF]/95 text-[#292522] px-2 py-0.5 rounded-md text-[11px] font-semibold flex items-center gap-1 border border-[#E6DFD3]">
+          <div className="absolute top-2 left-2 bg-[#FFFFFF]/95 text-[#292522] px-2 py-0.5 rounded-md text-[11px] font-semibold flex items-center gap-1 border border-[#E6DFD3] max-w-[calc(100%-1rem)]">
             <span>{product.rating.toFixed(1)}</span>
-            <Star className="w-3 h-3 fill-[#B99A61] text-[#B99A61]" />
-            <span className="text-[#5C554E] font-normal">
-              ({product.reviewCount} {product.reviewCount === 1 ? 'review' : 'reviews'})
+            <Star className="w-3 h-3 fill-[#B99A61] text-[#B99A61] shrink-0" />
+            <span className="text-[#5C554E] font-normal truncate">
+              ({product.reviewCount})
             </span>
           </div>
         )}
 
         {/* Add to Cart & Buy Buttons */}
         {!isOutOfStock && (
-          <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-[#292522]/75 via-[#292522]/30 to-transparent flex items-center gap-1.5">
+          <div className="absolute inset-x-0 bottom-0 p-1.5 sm:p-2 bg-gradient-to-t from-[#292522]/75 via-[#292522]/30 to-transparent flex items-center gap-1.5">
             <button
               type="button"
               onClick={handleAddToCart}
-              className="flex-1 bg-[#FFFFFF]/95 hover:bg-[#FFFFFF] text-[#292522] py-1.5 px-2 rounded-md text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap shadow-xs"
+              className="flex-1 min-w-0 min-h-[36px] bg-[#FFFFFF]/95 hover:bg-[#FFFFFF] text-[#292522] py-1.5 px-1.5 sm:px-2 rounded-md text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap shadow-xs"
             >
               <ShoppingBag className="w-3 h-3 shrink-0" />
-              <span>Add to Cart</span>
+              <span className="truncate">Add<span className="hidden sm:inline"> to Cart</span></span>
             </button>
             <button
               type="button"
               onClick={handleBuyNow}
-              className="bg-[#641E2B] hover:bg-[#4A141E] text-[#FFFFFF] py-1.5 px-3 sm:px-4 rounded-md text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shadow-xs"
+              className="min-h-[36px] bg-[#641E2B] hover:bg-[#4A141E] text-[#FFFFFF] py-1.5 px-2.5 sm:px-4 rounded-md text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shadow-xs shrink-0"
             >
               Buy
             </button>

@@ -228,8 +228,8 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
   };
 
   return (
-    <div className="bg-[#F8F5EF] min-h-screen pb-36 lg:pb-16 animate-fadeIn">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
+    <div className="bg-[#F8F5EF] min-h-dvh pb-[calc(9.5rem+env(safe-area-inset-bottom,0px))] lg:pb-16 animate-fadeIn">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pl-safe pr-safe pt-6 sm:pt-8">
         {/* Breadcrumb */}
         <nav aria-label="Breadcrumb" className="text-xs text-[#5C554E] mb-4 flex items-center gap-1.5 flex-wrap">
           <button type="button" onClick={() => router.push('/')} className="hover:text-[#641E2B] cursor-pointer">
@@ -273,7 +273,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
                       priority={idx === 0}
                       aspectRatio="3/4"
                       containerClassName="w-full h-full"
-                      imageClassName="w-full h-full object-cover"
+                      imageClassName="w-full h-full object-cover object-top"
                     />
                   </div>
                 ))}
@@ -669,7 +669,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
             <h2 className="font-serif text-2xl font-bold text-[#292522] mb-6">
               You May Also Like
             </h2>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+            <div className="grid grid-cols-1 min-[340px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
               {relatedProducts.map((rel) => (
                 <ProductCard
                   key={rel.id}
@@ -683,12 +683,12 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
       </div>
 
       {/* Mobile Sticky Bottom Buy Bar (sits above 5-item bottom nav) */}
-      <div className="lg:hidden fixed bottom-[56px] left-0 right-0 z-30 bg-[#FFFFFF] border-t border-[#E6DFD3] px-4 py-2.5 flex items-center gap-3 shadow-[0_-4px_12px_rgba(41,37,34,0.08)]">
+      <div className="lg:hidden fixed bottom-[calc(56px+env(safe-area-inset-bottom,0px))] left-0 right-0 z-30 bg-[#FFFFFF] border-t border-[#E6DFD3] px-3 sm:px-4 pl-safe pr-safe py-2.5 flex items-center gap-2.5 sm:gap-3 shadow-[0_-4px_12px_rgba(41,37,34,0.08)]">
         <button
           type="button"
           onClick={handleAddToBag}
           disabled={isOutOfStock}
-          className="flex-1 py-3 px-4 rounded-lg border-2 border-[#641E2B] text-[#641E2B] text-sm font-semibold disabled:opacity-50 cursor-pointer"
+          className="flex-1 min-h-[44px] py-2.5 px-3 rounded-lg border-2 border-[#641E2B] text-[#641E2B] text-sm font-semibold disabled:opacity-50 cursor-pointer"
         >
           {isOutOfStock ? 'Out of Stock' : 'Add to Bag'}
         </button>
@@ -696,7 +696,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
           type="button"
           onClick={handleBuyNow}
           disabled={isOutOfStock}
-          className="flex-1 py-3 px-4 rounded-lg bg-[#641E2B] text-[#FFFFFF] text-sm font-semibold disabled:opacity-50 cursor-pointer"
+          className="flex-1 min-h-[44px] py-2.5 px-3 rounded-lg bg-[#641E2B] text-[#FFFFFF] text-sm font-semibold disabled:opacity-50 cursor-pointer"
         >
           Buy Now
         </button>
@@ -705,13 +705,16 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
       {/* Fullscreen Zoom Lightbox */}
       {isLightboxOpen && (
         <div
-          className="fixed inset-0 z-50 bg-[#292522]/95 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#292522]/95 flex items-center justify-center p-4 pt-safe pb-safe"
           onClick={() => setIsLightboxOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Zoomed product photo"
         >
           <button
             type="button"
             onClick={() => setIsLightboxOpen(false)}
-            className="absolute top-4 right-4 p-2 rounded-full bg-[#FFFFFF] text-[#292522] cursor-pointer"
+            className="absolute top-[calc(1rem+env(safe-area-inset-top,0px))] right-[calc(1rem+env(safe-area-inset-right,0px))] p-2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-[#FFFFFF] text-[#292522] cursor-pointer"
             aria-label="Close zoom view"
           >
             <X className="w-5 h-5" />

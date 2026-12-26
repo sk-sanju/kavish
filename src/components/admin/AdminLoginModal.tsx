@@ -31,8 +31,13 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ onAdminLoginSu
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[9999] bg-black/75 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto animate-fadeIn">
-      <div className="bg-[#FFFFFF] w-full max-w-md border border-[#C5A15A] shadow-2xl rounded-3xl p-6 sm:p-8 relative my-auto">
+    <div
+      className="fixed inset-0 z-[9999] bg-black/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 pt-safe pb-safe overflow-y-auto animate-fadeIn"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Admin console login"
+    >
+      <div className="bg-[#FFFFFF] w-full max-w-md max-h-[90dvh] overflow-y-auto border border-[#C5A15A] shadow-2xl rounded-3xl p-5 sm:p-8 relative my-auto">
         
         <button
           onClick={() => {
@@ -40,7 +45,8 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ onAdminLoginSu
             setErrorMsg('');
             setPassword('');
           }}
-          className="absolute top-4 right-4 text-[#111111] hover:text-[#C5A15A] w-9 h-9 rounded-full bg-white flex items-center justify-center shadow-xs transition-colors cursor-pointer"
+          aria-label="Close admin login"
+          className="absolute top-3 right-3 text-[#111111] hover:text-[#C5A15A] w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-xs transition-colors cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>

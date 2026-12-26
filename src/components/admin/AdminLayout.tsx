@@ -84,9 +84,9 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
   };
 
   return (
-    <div className="h-screen overflow-hidden bg-[#F8F5EF] flex flex-col font-sans text-[#292522]">
+    <div className="h-dvh overflow-hidden bg-[#F8F5EF] flex flex-col font-sans text-[#292522]">
       {/* Top Bar */}
-      <header className="bg-[#FFFFFF] border-b border-[#E6DFD3] shrink-0 z-40 px-4 sm:px-5 h-14 flex items-center justify-between">
+      <header className="bg-[#FFFFFF] border-b border-[#E6DFD3] shrink-0 z-40 px-3 sm:px-5 pt-safe pl-safe pr-safe h-14 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -142,7 +142,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
       <div className="flex-1 flex min-h-0 overflow-hidden">
         {/* Sidebar */}
         <aside
-          className={`fixed lg:static inset-y-0 left-0 top-14 lg:top-0 z-30 w-56 shrink-0 h-full overflow-y-auto bg-[#FFFFFF] border-r border-[#E6DFD3] transition-transform duration-200 lg:translate-x-0 ${
+          className={`fixed lg:static inset-y-0 left-0 top-14 lg:top-0 z-30 w-60 max-w-[85vw] lg:w-56 shrink-0 h-[calc(100dvh-3.5rem)] lg:h-full overflow-y-auto bg-[#FFFFFF] border-r border-[#E6DFD3] transition-transform duration-200 lg:translate-x-0 pb-safe ${
             sidebarOpen ? 'translate-x-0 shadow-lg' : '-translate-x-full'
           }`}
         >
@@ -194,7 +194,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
         )}
 
         {/* Main Content — only this area scrolls */}
-        <main className="flex-1 min-w-0 h-full overflow-y-auto overflow-x-hidden p-4 sm:p-6">
+        <main className="flex-1 min-w-0 h-full overflow-y-auto overflow-x-hidden p-4 sm:p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
           {children}
         </main>
       </div>

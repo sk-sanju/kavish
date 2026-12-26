@@ -39,17 +39,27 @@ export const QuickViewModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 overflow-y-auto animate-fadeIn">
-      <div className="bg-[#FFFFFF] w-full max-w-4xl max-h-[90vh] overflow-y-auto border border-[#B99A61]/60 shadow-lg rounded-2xl relative flex flex-col md:flex-row">
+    <div
+      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 pt-safe pb-safe overflow-y-auto animate-fadeIn"
+      onClick={closeQuickView}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Quick view: ${quickViewProduct.name}`}
+    >
+      <div
+        className="bg-[#FFFFFF] w-full max-w-4xl max-h-[90dvh] overflow-y-auto border border-[#B99A61]/60 shadow-lg rounded-2xl relative flex flex-col md:flex-row my-auto"
+        onClick={(e) => e.stopPropagation()}
+      >
         
         <button
           onClick={closeQuickView}
-          className="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-white/95 text-[#641E2B] hover:bg-[#641E2B] hover:text-[#B99A61] flex items-center justify-center transition-all shadow-md cursor-pointer"
+          aria-label="Close quick view"
+          className="absolute top-3 right-3 z-20 w-10 h-10 rounded-full bg-white/95 text-[#641E2B] hover:bg-[#641E2B] hover:text-[#B99A61] flex items-center justify-center transition-all shadow-md cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
 
-        <div className="w-full md:w-1/2 p-6 bg-white flex flex-col justify-between border-b md:border-b-0 md:border-r border-[#E6DFD3] rounded-t-3xl md:rounded-l-3xl md:rounded-tr-none">
+        <div className="w-full md:w-1/2 p-4 sm:p-6 bg-white flex flex-col justify-between border-b md:border-b-0 md:border-r border-[#E6DFD3] rounded-t-2xl md:rounded-l-2xl md:rounded-tr-none">
           <div className="aspect-[3/4] bg-[#FFFFFF] overflow-hidden relative rounded-2xl">
             <OptimizedImage
               src={quickViewProduct.images[selectedImage] || quickViewProduct.images[0]}
@@ -166,7 +176,7 @@ export const QuickViewModal: React.FC = () => {
           </div>
 
           <div className="space-y-4 pt-4 border-t border-[#E6DFD3]">
-            <div className="flex items-center gap-3 sm:gap-4">
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3">
               <div className="flex items-center border border-[#E6DFD3] bg-white rounded-xl overflow-hidden">
                 <button
                   onClick={() => setQuantity(Math.max(1, quantity - 1))}

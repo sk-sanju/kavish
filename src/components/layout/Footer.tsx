@@ -62,12 +62,12 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   };
 
   return (
-    <footer className="bg-[#292522] text-[#F8F5EF] pt-12 pb-24 lg:pb-10 border-t-2 border-[#641E2B]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <footer className="bg-[#292522] text-[#F8F5EF] pt-12 pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:pb-10 border-t-2 border-[#641E2B]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pl-safe pr-safe">
         {/* Main Footer Directory */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-8 pb-10">
           {/* Brand & Contact (4 cols) */}
-          <div className="lg:col-span-4 space-y-4">
+          <div className="sm:col-span-2 lg:col-span-4 space-y-4 min-w-0">
             <button
               type="button"
               onClick={() => onNavigate('home')}
@@ -106,11 +106,11 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   <span className="block text-xs text-[#CFC6B8] mt-0.5">{visitingHours}</span>
                 </span>
               </p>
-              <p className="flex items-center gap-2.5">
+              <p className="flex items-center gap-2.5 min-w-0">
                 <Mail className="w-4 h-4 text-[#B99A61] shrink-0" />
                 <a
                   href={`mailto:${supportEmail}`}
-                  className="hover:text-[#FFFFFF] underline underline-offset-2"
+                  className="hover:text-[#FFFFFF] underline underline-offset-2 break-all sm:break-normal"
                 >
                   {supportEmail}
                 </a>
@@ -247,7 +247,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   placeholder="Your email"
                   value={newsletterEmail}
                   onChange={(e) => setNewsletterEmail(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-lg bg-[#3A3430] border border-[#5C554E] text-sm text-[#FFFFFF] placeholder-[#CFC6B8] focus:outline-none focus:border-[#B99A61]"
+                  className="w-full min-h-[44px] px-3 py-2.5 rounded-lg bg-[#3A3430] border border-[#5C554E] text-base sm:text-sm text-[#FFFFFF] placeholder-[#CFC6B8] focus:outline-none focus:border-[#B99A61]"
                 />
                 {newsletterError && (
                   <p className="text-xs text-[#F5B7B1]">{newsletterError}</p>
@@ -255,7 +255,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 <button
                   type="submit"
                   disabled={newsletterLoading}
-                  className="w-full px-3 py-2.5 rounded-lg bg-[#B99A61] hover:bg-[#CEB481] text-[#292522] text-sm font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+                  className="w-full min-h-[44px] px-3 py-2.5 rounded-lg bg-[#B99A61] hover:bg-[#CEB481] text-[#292522] text-sm font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
                 >
                   <span>{newsletterLoading ? 'Subscribing...' : 'Subscribe'}</span>
                   {!newsletterLoading && <ArrowRight className="w-4 h-4" />}

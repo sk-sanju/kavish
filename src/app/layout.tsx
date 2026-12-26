@@ -7,6 +7,7 @@ import { AppShell } from '../components/layout/AppShell';
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  viewportFit: 'cover',
   themeColor: '#641E2B',
 };
 
@@ -111,7 +112,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="bg-[#F8F5EF] text-[#292522] antialiased selection:bg-[#641E2B] selection:text-[#F8F5EF]" suppressHydrationWarning>
+      <body className="bg-[#F8F5EF] text-[#292522] antialiased selection:bg-[#641E2B] selection:text-[#F8F5EF] overflow-x-clip min-h-dvh" suppressHydrationWarning>
         {/* Razorpay Checkout SDK — ready after page hydration so popup opens instantly */}
         <Script
           src="https://checkout.razorpay.com/v1/checkout.js"
